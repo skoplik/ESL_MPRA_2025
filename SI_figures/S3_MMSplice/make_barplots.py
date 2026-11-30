@@ -11,6 +11,10 @@ logging.basicConfig(
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
 
+
+cell_types = ["HEK293", "HeLa", "K562", "MCF7", "HMC3"]
+cell_types2 = [i.replace("293", "") for i in cell_types]
+
 psi_class = {
     "0-0.2\n(near-excluded)" : (0, 0.2),
     "0.2-0.8\n(intermediate)" : (0.2, 0.8),
@@ -23,6 +27,10 @@ dlogit_class = {
     "0.5-1.0\n(moderate)" : (0.5, 1.0),
     "1.0-2.0\n(SDV)" : (1.0, 2.0),
     ">2\n(strong SDV)": (2.0, float("inf")),
+}
+
+dlogit_class_mini = {
+    "SDV (>1 ∆logit(PSI))" : (1.0, float("inf")),
 }
 
 
@@ -45,7 +53,69 @@ def clip(x, clip_threshold=0.01):
     return np.clip(x, clip_threshold, 1 - clip_threshold)
 
 
-def add_deltas(ax, rt_bars, bl_bars, good="low"):
+def read_float(s, default=None):
+    if s is None:
+        return default
+    elif isinstance(s, int):
+        return s
+    elif isinstance(s, float):
+        return s
+    elif isinstance(s, str):
+        if not s and default is not None:
+            return default
+        elif not s:
+            raise ValueError(
+                f"read_float: empty string argument with no default"
+            )
+        return float(s)
+    else:
+        t = type(s)
+        raise TypeError(
+            f"read_float: expected float to be int, float or str, got {t}"
+        )
+
+
+def comma_separate(num):
+    num_str = str(num)
+    comma_str = []
+    n = 1
+    for i in range(len(num_str) -1, 0, -1):
+        comma_str.append(num_str[i])
+        if i != len(num_str) - 1 and n % 3 == 0:
+            comma_str.append(",")
+        n += 1
+    comma_str.append(num_str[0])
+    return "".join(comma_str[::-1])
+
+
+def make_float_labels(ax):
+    tick_labels = ax.get_yticklabels()
+    ticks = ax.get_yticks()[1:-1]
+    sigfigs = 0
+    for label in tick_labels:
+        text = label._text
+        if "." in text:
+            sigfigs = max(sigfigs, len(label._text) - 2)
+        else:
+            sigfigs = 0
+    if sigfigs == 0:
+        labels = [
+            str(round(float(t), 1))
+            for t in ticks
+        ]
+        ax.set_yticks(ticks)
+        ax.set_yticklabels(labels)
+    return
+
+
+def add_deltas(
+        ax,
+        rt_bars,
+        bl_bars,
+        good="low",
+        adj=1.05,
+        fontsize=None,
+    ):
     for rt_bar, bl_bar in zip(rt_bars, bl_bars):
         rt = rt_bar.get_height()
         bl = bl_bar.get_height()
@@ -60,12 +130,12 @@ def add_deltas(ax, rt_bars, bl_bars, good="low"):
         ax.text(
             (rt_bar.get_x() + rt_bar.get_width() / 2 +
              bl_bar.get_x() + bl_bar.get_width() / 2) / 2,
-            y,
+            y+adj,
             f"Δ={delta:.3f}",
             color=color,
             ha="center",
             va="bottom",
-            fontsize=8,
+            fontsize=fontsize,
             fontweight="bold",
         )
     return
@@ -161,6 +231,21 @@ def measurement_class(key):
                 return p
         return "NONE"
     return get_class_row
+
+
+
+def is_sdv(key):
+    if "psi" in key.lower():
+        raise NotImplementedError("is_sdv: No map for psi SDV")
+    elif "logit" in key.lower():
+        map_ = dlogit_class_mini
+    def get_class_row(row):
+        value = row[key] 
+        for p in map_:
+            if map_[p][0] <= np.abs(value) < map_[p][1]:
+                return p
+        return "NONE"
+    return get_class_row
         
 
 
@@ -177,6 +262,13 @@ def make_barplot(
         true_col="True_Delta_Logit",
         ylabel="",
         title="",
+        figsize=(13.5, 3.3),
+        adj_plot_mse=1.0,
+        adj_plot_r=1.0,
+        loc_mse="lower right",
+        loc_r="lower right",
+        fontsizes=None,
+        figure="s3",
     ):
     predictions = predictions[predictions["Split"] == split]
     base = predictions[baseline_col]
@@ -202,8 +294,29 @@ def make_barplot(
         bars_bl_r.append(base_r)
         bars_rt_mse.append(retr_mse)
         bars_rt_r.append(retr_r)
-        keys.append(f"{p}\n(n={n})")
-    fig, ax = plt.subplots(1, 2, figsize=(13.5,3.3), constrained_layout=True)
+        keys.append(f"{p}\n(n={comma_separate(n)})")
+    # fig, ax = plt.subplots(1, 2, figsize=figsize)
+    
+    if figure == "s3":
+        fig = plt.figure(figsize=figsize)
+        gs = fig.add_gridspec(
+            1, 2,
+            left=0.08,
+            right=0.98,
+            bottom=0.20,
+            top=0.85,
+            wspace=0.25
+        )
+
+        ax = [
+            fig.add_subplot(gs[0,0]),
+            fig.add_subplot(gs[0,1])
+        ]
+        layout = None
+    elif figure == "3":
+        fig, ax = plt.subplots(1, 2, figsize=figsize)
+        layout = "tight"
+  
     plot_bar_bl_mse = ax[0].bar(
         np.arange(len(bars_bl_mse)) + bar_dx[0],
         bars_bl_mse,
@@ -212,7 +325,7 @@ def make_barplot(
         width=width/2,
         label="Baseline",
     )
-    ax[0].set_ylabel("MSE")
+    ax[0].set_ylabel("MSE", fontsize=fontsizes["ylabel"])
     plot_bar_rt_mse = ax[0].bar(
         np.arange(len(bars_rt_mse)) + bar_dx[1],
         bars_rt_mse,
@@ -229,7 +342,7 @@ def make_barplot(
         width=width/2,
         label="Baseline",
     )
-    ax[1].set_ylabel("Pearson r")
+    ax[1].set_ylabel("Pearson r", fontsize=fontsizes["ylabel"])
     plot_bar_rt_r = ax[1].bar(
         np.arange(len(bars_rt_r)) + bar_dx[1],
         bars_rt_r,
@@ -238,22 +351,70 @@ def make_barplot(
         width=width/2,
         label="Retrained",
     )
-    ax[0].legend()
-    ax[1].legend()
+    ax[0].legend(loc=loc_mse, fontsize=fontsizes["legend"])
+    ax[1].legend(loc=loc_r, fontsize=fontsizes["legend"])
     ax[0].set_xticks(np.arange(len(bars_rt_r)))
-    ax[0].set_xticklabels(keys, fontsize=10, rotation=0)
+    ax[0].set_xticklabels(keys, fontsize=fontsizes["tick"], rotation=0)
     ax[1].set_xticks(np.arange(len(bars_rt_r)))
-    ax[1].set_xticklabels(keys, fontsize=10, rotation=0)
-    ax[0].set_title(f"MSE by {task.replace('_', ' ')}")
-    ax[1].set_title(f"Pearson r by {task.replace('_', ' ')}")
-    add_deltas(ax[0], plot_bar_rt_mse, plot_bar_bl_mse, good="low")
-    add_deltas(ax[1], plot_bar_rt_r, plot_bar_bl_r, good="high")
-    # plt.tight_layout()
+    ax[1].set_xticklabels(keys, fontsize=fontsizes["tick"], rotation=0)
+    if figure == "s3":
+        ax[0].set_title(
+            f"MSE by {task.replace('_', ' ')}",
+            fontsize=fontsizes["title"]
+        )
+        ax[1].set_title(
+            f"Pearson r by {task.replace('_', ' ')}",
+            fontsize=fontsizes["title"]
+        )
+    elif figure == "3":
+        ax[0].set_title(
+            f"MMSplice MSE\nfor test set SDVs",
+            fontsize=fontsizes["title"]
+        )
+        ax[1].set_title(
+            f"MMSplice Pearson r\nfor test set SDVs",
+            fontsize=fontsizes["title"]
+        )
+        
+    ylim_mse = ax[0].get_ylim()
+    ax[0].set_ylim((ylim_mse[0], ylim_mse[1]*adj_plot_mse)) 
+    ylim_r = ax[1].get_ylim()
+    ax[1].set_ylim((ylim_r[0], ylim_r[1]*adj_plot_r)) 
+    adj_delta_mse = ((ylim_mse[1] * adj_plot_mse) - ylim_mse[1]) * 0.5
+    adj_delta_r = ((ylim_r[1] * adj_plot_r) - ylim_r[1]) * 0.5
+    make_float_labels(ax[0])
+    make_float_labels(ax[1])
+    add_deltas(
+        ax[0],
+        plot_bar_rt_mse,
+        plot_bar_bl_mse,
+        good="low",
+        adj=adj_delta_mse,
+        fontsize=fontsizes["delta"],
+    )
+    add_deltas(
+        ax[1],
+        plot_bar_rt_r,
+        plot_bar_bl_r,
+        good="high",
+        adj=adj_delta_r,
+        fontsize=fontsizes["delta"],
+    )
     output_path = os.path.join(
         output_dir,
         file_name
     )
-    plt.savefig(output_path+".png", bbox_inches="tight", dpi=300)
+    if layout == "tight":
+        plt.tight_layout()
+        print(
+            "tight tight tight! blue, yellow pink, whatever man! "
+            "just keep bringing me that!"
+        )
+    plt.savefig(    
+        output_path+".png",
+        bbox_inches=layout,
+        dpi=300
+    )
     print("saved:", output_path+".png")
     plt.savefig(output_path+".pdf", bbox_inches="tight", dpi=300)
     print("saved:", output_path+".pdf")
@@ -266,11 +427,18 @@ def make_barplot(
 help_="""
 Makes barplots
 panels C, D, E, F
+and figure 3 panel F
 """
 if __name__ == "__main__":
     opts, args = getopt.getopt(sys.argv[1:],"", [
         "predictions_path=",
         "output_dir=",
+        "merged_df_path=",
+        "ylabel_fontsize=",
+        "title_fontsize=",
+        "xtick_fontsize=",
+        "legend_fontsize=",
+        "delta_fontsize=",
         "debug",
         "help",
     ])
@@ -281,10 +449,26 @@ if __name__ == "__main__":
     debug = "--debug" in opts
     if debug:
         predictions_path = "/storage/yu/Projects/P000--ESL_continuation/Analysis/model_comparison/model_predictions_GCF.csv"
-        output_dir = "/storage/yu/Projects/P000--ESL_continuation/Analysis/Figure_S3"
+        merged_df_path = "/storage/yu/Projects/P000--ESL_continuation/Figures_SK/General_preprocessing/output_5_23_2026/merged_05_23_2026.csv"
+        output_dir = "/storage/yu/Projects/P000--ESL_continuation/Analysis/Figure_S3/DEBUG"
+        fontsizes = {
+            "ylabel": 11,
+            "title": 11,
+            "tick": 8,
+            "legend": 8,
+            "delta": 11,
+        }
     else:
         predictions_path = opts["--predictions_path"]
+        merged_df_path = opts.get("--merged_df_path", "")
         output_dir = opts["--output_dir"]
+        fontsizes = {
+            "delta" : read_float(opts.get("--delta_fontsize", ""), 11),
+            "legend" : read_float(opts.get("--legend_fontsize", ""), 8),
+            "ylabel" : read_float(opts.get("--ylabel_fontsize", ""), 11),
+            "title" : read_float(opts.get("--title_fontsize", ""), 11),
+            "tick" : read_float(opts.get("--xtick_fontsize", ""), 8),
+        } 
         print(opts, flush=True)
 
     predictions = pd.read_csv(predictions_path)
@@ -292,17 +476,31 @@ if __name__ == "__main__":
     dlogit_key = "True_Delta_Logit"
     psi_key = "avg_psi_wt"
 
+    if "HEK_wt_pooled_psi_raw" in predictions:
+        predictions["avg_psi_wt"] = predictions[
+            [
+                cell + "_wt_pooled_psi_raw"
+                for cell in cell_types2
+            ]
+        ].apply(clip).mean(axis=1)
+    elif merged_df_path:
+        merged_df = pd.read_csv(merged_df_path)
+        ids = predictions["var_id"].to_list()
+        merged_df["avg_psi_wt"] = merged_df[[
+            cell + "_pooled_psi_clipped_ref"
+            for cell in cell_types
+        ]].apply(clip).mean(axis=1)
+        predictions["avg_psi_wt"] = (
+            merged_df.set_index("var_id")
+            .loc[ids]["avg_psi_wt"]
+            .values
+        )
 
-    predictions["avg_psi_wt"] = predictions[
-        [
-            "HEK_wt_pooled_psi_raw",
-            "HMC3_wt_pooled_psi_raw",
-            "HeLa_wt_pooled_psi_raw",
-            "K562_wt_pooled_psi_raw",
-            "MCF7_wt_pooled_psi_raw",
-        ]
-    ].apply(clip).mean(axis=1)
-    predictions["variant_location"] = predictions.apply(distance_from_site, axis=1)
+
+    predictions["variant_location"] = predictions.apply(
+        distance_from_site,
+        axis=1
+    )
     predictions["reference_PSI_bin"] = predictions.apply(
         measurement_class(psi_key),
         axis=1
@@ -311,10 +509,16 @@ if __name__ == "__main__":
         measurement_class(dlogit_key),
         axis=1
     )
+    predictions["is_SDV"] = predictions.apply(
+        is_sdv(dlogit_key),
+        axis=1
+    )
     predictions["transcript_SNV_location"] = predictions.apply(
         transcript_class,
         axis=1
     )
+    if debug:
+        breakpoint()
     class_map = positional_class
     make_barplot(
         predictions,
@@ -327,6 +531,10 @@ if __name__ == "__main__":
         baseline_col="Baseline_MMSplice_Predicted_Delta_Logit",
         retrained_col='Retrained_MMSplice_Predicted_Delta_Logit',
         true_col="True_Delta_Logit",
+        loc_mse="upper right",
+        adj_plot_mse=1.1,
+        adj_plot_r=1.1,
+        fontsizes=fontsizes,
     )
     make_barplot(
         predictions,
@@ -339,6 +547,26 @@ if __name__ == "__main__":
         baseline_col="Baseline_MMSplice_Predicted_Delta_Logit",
         retrained_col='Retrained_MMSplice_Predicted_Delta_Logit',
         true_col="True_Delta_Logit",
+        adj_plot_mse=1.1,
+        adj_plot_r=1.1,
+        fontsizes=fontsizes,
+    )
+    make_barplot(
+        predictions,
+        "is_SDV",
+        dlogit_class_mini,
+        split,
+        file_name="baseline_vs_retrained_bar_sdv_mini",
+        output_dir=output_dir,
+        width=0.6,
+        baseline_col="Baseline_MMSplice_Predicted_Delta_Logit",
+        retrained_col='Retrained_MMSplice_Predicted_Delta_Logit',
+        true_col="True_Delta_Logit",
+        figsize=(5,3.3),
+        adj_plot_mse=1.1,
+        adj_plot_r=1.1,
+        fontsizes=fontsizes,
+        figure="3",
     )
     make_barplot(
         predictions,
@@ -351,6 +579,9 @@ if __name__ == "__main__":
         baseline_col="Baseline_MMSplice_Predicted_Delta_Logit",
         retrained_col='Retrained_MMSplice_Predicted_Delta_Logit',
         true_col="True_Delta_Logit",
+        adj_plot_mse=1.1,
+        adj_plot_r=1.1,
+        fontsizes=fontsizes,
     )
     make_barplot(
         predictions,
@@ -363,6 +594,9 @@ if __name__ == "__main__":
         baseline_col="Baseline_MMSplice_Predicted_Delta_Logit",
         retrained_col='Retrained_MMSplice_Predicted_Delta_Logit',
         true_col="True_Delta_Logit",
+        adj_plot_mse=1.1,
+        adj_plot_r=1.1,
+        fontsizes=fontsizes,
     )
     logging.info("done")
 

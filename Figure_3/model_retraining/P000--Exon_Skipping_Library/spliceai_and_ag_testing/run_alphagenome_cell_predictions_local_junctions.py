@@ -33,7 +33,7 @@ except ModuleNotFoundError:
 
 cell_ontology_map = {
     "HEK293" : "UBERON:0001225", # kidney cortex
-    "HeLa" : "EFO:0002791", # HeLa
+    "HeLa" : "EFO:0002791", # HeLa-S3
     "K562" : "EFO:0002067", # K562
     "MCF7" : "EFO:0001203", # MCF7
     "HMC3" : "UBERON:0000955", # brain tissue
