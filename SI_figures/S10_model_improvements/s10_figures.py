@@ -1175,6 +1175,9 @@ if __name__ == "__main__":
         print(opts, flush=True)
         
     all_samples = read_df(all_samples_path)
+    all_samples = all_samples[
+        all_samples["Split"] == "Test"
+    ]
     merged_df = read_df(merged_df_path)
     clinvar_annotations = read_df(clinvar_annotations_path)
     
@@ -1352,62 +1355,62 @@ if __name__ == "__main__":
         plt.close()
     
     
-    df = single_vars[single_vars["gene_exon"] == "SCN5A exon 24"]
-    df[df['threshold_1.0_status'] == "corrected"][
-    [
-        "gene_exon",
-        "snp",
-        "Baseline_MMSplice_Predicted_Delta_Logit",
-        "Retrained_MMSplice_Predicted_Delta_Logit",
-        "True_Delta_Logit",
-    ]
-    ]
-    df.to_csv(
-        os.path.join(
-            output_dir,
-            "SSMs",
-            "SCN5A_corrected_threshold_1.csv"
-        ),
-        index=False
-    )
-
-    df = single_vars[single_vars["gene_exon"] == "SHOX2 exon 2"]
-    shox2_02 = df[df['threshold_0.2_status'] == "corrected"][
-    [
-        "gene_exon",
-        "snp",
-        "Baseline_MMSplice_Predicted_Delta_Logit",
-        "Retrained_MMSplice_Predicted_Delta_Logit",
-        "True_Delta_Logit",
-    ]
-    ]
-    shox2_02.to_csv(
-        os.path.join(
-            output_dir,
-            "SSMs",
-            "SHOX2_corrected_threshold_02.csv"
-        ),
-        index=False
-    )
-
-    df = single_vars[single_vars["gene_exon"] == "SHOX2 exon 2"]
-    df[df['threshold_1.0_status'] == "corrected"][
-    [
-        "gene_exon",
-        "snp",
-        "Baseline_MMSplice_Predicted_Delta_Logit",
-        "Retrained_MMSplice_Predicted_Delta_Logit",
-        "True_Delta_Logit",
-    ]
-    ]
-    shox2_02.to_csv(
-        os.path.join(
-            output_dir,
-            "SSMs",
-            "SHOX2_corrected_threshold_1.csv"
-        ),
-        index=False
-    )
+    # df = single_vars[single_vars["gene_exon"] == "SCN5A exon 24"]
+    # df[df['threshold_1.0_status'] == "corrected"][
+    # [
+        # "gene_exon",
+        # "snp",
+        # "Baseline_MMSplice_Predicted_Delta_Logit",
+        # "Retrained_MMSplice_Predicted_Delta_Logit",
+        # "True_Delta_Logit",
+    # ]
+    # ]
+    # df.to_csv(
+        # os.path.join(
+            # output_dir,
+            # "SSMs",
+            # "SCN5A_corrected_threshold_1.csv"
+        # ),
+        # index=False
+    # )
+# 
+    # df = single_vars[single_vars["gene_exon"] == "SHOX2 exon 2"]
+    # shox2_02 = df[df['threshold_0.2_status'] == "corrected"][
+    # [
+        # "gene_exon",
+        # "snp",
+        # "Baseline_MMSplice_Predicted_Delta_Logit",
+        # "Retrained_MMSplice_Predicted_Delta_Logit",
+        # "True_Delta_Logit",
+    # ]
+    # ]
+    # shox2_02.to_csv(
+        # os.path.join(
+            # output_dir,
+            # "SSMs",
+            # "SHOX2_corrected_threshold_02.csv"
+        # ),
+        # index=False
+    # )
+# 
+    # df = single_vars[single_vars["gene_exon"] == "SHOX2 exon 2"]
+    # df[df['threshold_1.0_status'] == "corrected"][
+    # [
+        # "gene_exon",
+        # "snp",
+        # "Baseline_MMSplice_Predicted_Delta_Logit",
+        # "Retrained_MMSplice_Predicted_Delta_Logit",
+        # "True_Delta_Logit",
+    # ]
+    # ]
+    # shox2_02.to_csv(
+        # os.path.join(
+            # output_dir,
+            # "SSMs",
+            # "SHOX2_corrected_threshold_1.csv"
+        # ),
+        # index=False
+    # )
 
     
 
