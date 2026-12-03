@@ -7,6 +7,7 @@ import matplotlib.colors as mcolors
 import pandas as pd
 from matplotlib import colormaps
 from matplotlib import cm
+from matplotlib.ticker import FuncFormatter
 import matplotlib.patches as patches
 from collections import defaultdict
 import logging
@@ -28,7 +29,6 @@ CLINVAR_COLORS = {
 }
 nt_list = ["A", "C", "G", "T"]
 var_locs = {nt : i for i, nt in enumerate(nt_list)}
-
 
 
 def get_snp_loc(snp):
@@ -75,6 +75,16 @@ def add_colorbar(fig, im, position, font_size=6, label=None):
         cbar.set_label(label, fontsize=font_size, labelpad=2)
 
 
+def space_pad(ticks):
+    size = 0
+    dec_size = 0
+    for i in ticks:
+        num, dec = str(i).split(".")
+        dec_size = max(dec_size, len(dec))
+        size = max(size, len(str(i)))
+    def pad(x, pos):
+        return f"{x:{size}.{dec_size}f}"
+    return pad
 
 
 def parse_clinvar_significance(clinvar_item):
@@ -577,23 +587,23 @@ def plot_nssm(
                        label=k.replace("_", " "))
             for k, v in CLINVAR_COLORS.items()
         ]
-        leg = fig.legend(
-            handles=handles,
-            loc='center left',           # use middle-left of legend
-            bbox_to_anchor=(0.01, 0.6),  # halfway up the figure
-            fontsize=3,
-            frameon=False,
-            borderpad=0,
-            handletextpad=0.5
-        )
-        
-        # shrink markers only in legend (not in the plot)
-        try:
-            for lh in leg.legendHandles:
-                lh.set_markersize(2)  # smaller legend dots
-        except AttributeError as e:
-            for lh in leg.legend_handles:
-                lh.set_markersize(2)  # smaller legend dots
+        # leg = fig.legend(
+            # handles=handles,
+            # loc='center left',           # use middle-left of legend
+            # bbox_to_anchor=(0.01, 0.6),  # halfway up the figure
+            # fontsize=3,
+            # frameon=False,
+            # borderpad=0,
+            # handletextpad=0.5
+        # )
+        # 
+        # # shrink markers only in legend (not in the plot)
+        # try:
+            # for lh in leg.legendHandles:
+                # lh.set_markersize(2)  # smaller legend dots
+        # except AttributeError as e:
+            # for lh in leg.legend_handles:
+                # lh.set_markersize(2)  # smaller legend dots
 
 
     # Dummy image for colorbar
@@ -762,12 +772,12 @@ def density_threshold_plot(
         ax.set_title(
             "Baseline vs retrained MMSplice\n"
             "Prediction concordance with observed values,\n"
-            "separated by observed ∆logit range"
+            "separated by observed ∆logit(PSI) range"
         )
     else:
         ax.set_title(title)
     if xlabel is None:
-        ax.set_xlabel("Observed ∆logit value range")
+        ax.set_xlabel("Observed ∆logit(PSI) value range")
     else:
         ax.set_xlabel(xlabel)
 
@@ -792,7 +802,7 @@ def density_threshold_plot(
     if ylabel is None:
         fig.supylabel(
             "Proportion of variants correctly\n"
-            "predicted to fall in ∆logit range"
+            "predicted to fall in ∆logit(PSI) range"
         )
     else:
         fig.supylabel(ylabel)
@@ -833,6 +843,17 @@ def read_df(path):
     return
 
 
+def split_legend_labels_line(legend_labels):
+    for i, label in enumerate(legend_labels):
+        split_words = label.split(" ")
+        if len(split_words) == 3:
+            legend_labels[i] = (
+                f"{split_words[0]}\n"
+                f"{split_words[1]} {split_words[2]}"
+            )
+    return legend_labels
+
+
 def stacked_barplot(
         improved,
         threshold,
@@ -844,6 +865,8 @@ def stacked_barplot(
         y_scale="linear",
         err_func="MSE",
         split_legend=False,
+        set_title=True,
+        legend_fontsize=5,
     ):
 
 
@@ -980,13 +1003,14 @@ def stacked_barplot(
     #     def power_of_ten(x, pos):
     #         return f"$10^{{{int(x)}}}$"
     #     ax.yaxis.set_major_formatter(ticker.FuncFormatter(power_of_ten))
-    fig.suptitle(
-        f"MMSplice retrained variants with lower {err_func}\nthan "
-        f"baseline MMSplice per exon family,\n"
-        f"measured |{scale_title}| > {threshold}", fontsize=8,
-        # y=0.98,
-        # x=0.72/2,
-    )
+    if set_title:
+        fig.suptitle(
+            f"MMSplice retrained variants with lower {err_func}\nthan "
+            f"baseline MMSplice per exon family,\n"
+            f"measured |{scale_title}| > {threshold}", fontsize=8,
+            # y=0.98,
+            # x=0.72/2,
+        )
     if y_scale == "log":
         plt.yscale("log")
 
@@ -997,37 +1021,41 @@ def stacked_barplot(
             title=f"Exon Family",
             loc="best",
             bbox_to_anchor=(1.02, 1.0),
-            fontsize=2,
-            title_fontsize=4,
+            fontsize=legend_fontsize,
+            title_fontsize=legend_fontsize+1,
         )
     else:
         y = 1.0
+        x = 1.0
         legends = []
         n = 0
         for s in split_legend_handle:
             if n == len(split_legend_handle) - 1:
                 final = s
                 break
+            split_legend_label[s] = split_legend_labels_line(split_legend_label[s])
             legend = ax.legend(
                 split_legend_handle[s],
                 split_legend_label[s],
                 title=f"{s.title()} exon family",
-                bbox_to_anchor=(1.02, y),
-                fontsize=3,
-                title_fontsize=4,
+                bbox_to_anchor=(x, y),
+                fontsize=legend_fontsize,
+                title_fontsize=legend_fontsize+1,
             )
-            y -= 0.55
+            # y -= 0.55
+            x += 0.97
             legends.append(legend)
             ax.add_artist(legends[-1])
             n += 1
 
+        split_legend_label[final] = split_legend_labels_line(split_legend_label[final])
         ax.legend(
             split_legend_handle[final],
             split_legend_label[final],
             title=f"{final.title()} exon family",
-            bbox_to_anchor=(1.02, y),
-            fontsize=3,
-            title_fontsize=4,
+            bbox_to_anchor=(x, y),
+            fontsize=legend_fontsize,
+            title_fontsize=legend_fontsize+1,
         )
         
     if plot_name is None:
@@ -1055,11 +1083,40 @@ def stacked_barplot(
 help_="""
 Make NSSMs, binned dlogit analyses
 and tables.
+
+requires:
+    output_dir: where to put all plots
+    all_predictions_path: dataframe containing predictions
+        for all models, combined from the script at 
+        Figure_3/model_comparison/build_mega_GCF.py
+    mse_improvements_dir: contains per exon family MSE
+        values, generated from the script at 
+        Figure_3/model_retraining/
+        P000--Exon_Skipping_Library/mmsplice_retraining/
+        quantify_retrained_mmsplice_exon_predictions.py
+    clinvar_annotations:
+        dataframe containing clinvar annotations with
+        position and variant locations for each gene.
+optional:
+    exons: which exons families to plot NSSMs for. If 'ALL', plot
+        all exons in the test split. NOTE: because of parsing,
+        all exon family names must have thier spaces ' ' replaced
+        by '_'.
+    min_family_size: filter exons for NSSM plotting, plotting
+        only exon families with at least this many variants.
+    vmin: min value for NSSM colorbar.
+    vmax: max value for NSSM colorbar.
+        
 """
 inputs = [
     "output_dir=",
     "all_predictions_path=",
+    # ^ generated from Figure_3/model_comparison/build_mega_GCF.py
     "mse_improvements_dir=",
+    # ^ generated from Figure_3/model_retraining/
+    # P000--Exon_Skipping_Library/mmsplice_retraining/
+    # quantify_retrained_mmsplice_exon_predictions.py
+    "merged_df_path=",
     "clinvar_annotations=",
     "nssm_exons=",
     "min_family_size=",
@@ -1084,7 +1141,7 @@ if __name__ == "__main__":
             "P000--Exon_Skipping_Library/models/mmsplice_revised/mmsplice139/"
             "figures/mmsplice_exons_test_test_all_predictions.tsv"
         )
-
+        merged_df_path = "/storage/yu/Projects/P000--ESL_continuation/Figures_SK/General_preprocessing/output_5_23_2026/merged_05_23_2026.csv"
         clinvar_annotations_path = (
             "/storage/yu/Projects/P000--ESL_continuation/"
             "Data/supertable_ClinVar_matched_in_supertable.tsv"
@@ -1108,6 +1165,7 @@ if __name__ == "__main__":
     else:
         output_dir = opts["--output_dir"]
         all_samples_path = opts["--all_predictions_path"]
+        merged_df_path = opts["--merged_df_path"]
         clinvar_annotations_path = opts["--clinvar_annotations"]
         mse_improvements_dir = opts["--mse_improvements_dir"]
         exons = opts.get("--nssm_exons", "ALL")
@@ -1117,6 +1175,10 @@ if __name__ == "__main__":
         print(opts, flush=True)
         
     all_samples = read_df(all_samples_path)
+    all_samples = all_samples[
+        all_samples["Split"] == "Test"
+    ]
+    merged_df = read_df(merged_df_path)
     clinvar_annotations = read_df(clinvar_annotations_path)
     
     sub_dirs = [
@@ -1134,6 +1196,16 @@ if __name__ == "__main__":
     for i in sub_dirs:
         os.makedirs(os.path.join(output_dir, i), exist_ok=True)
     single_vars = all_samples[~all_samples["snp"].str.contains(";")]
+    ref_gene_exons = {}
+    duplicates = []
+    for i, row in merged_df.iterrows():
+        full = row["intron1_ref"] + row["exon_ref"] + row["intron2_ref"]
+        gene_exon = row["gene_exon"]
+        if (gene_exon in ref_gene_exons 
+            and ref_gene_exons[gene_exon] != full):
+                duplicates.append(gene_exon)
+        ref_gene_exons[gene_exon] = full 
+
     scn5a = single_vars[single_vars["gene_exon"] == "SCN5A exon 24"]
     shox2 = single_vars[single_vars["gene_exon"] == "SHOX2 exon 2"]
    
@@ -1144,15 +1216,13 @@ if __name__ == "__main__":
         exons = list(set(single_vars["gene_exon"].tolist()))
     
 
-    if debug:
-        breakpoint()
     # make NSSM plot for all exon queries
     for i, e in enumerate(exons):
         nts_true = np.ones((4, 161)) * np.nan
         nts_baseline = np.ones((4, 161)) * np.nan
         nts_retrained = np.ones((4, 161)) * np.nan
-        gene = e
         df = single_vars[single_vars["gene_exon"] == e]
+        gene = ref_gene_exons[e]
         splice_junctions = (
             (df["intron1_len"].iloc[0]),
             (df["exon_len"].iloc[0]),
@@ -1161,7 +1231,6 @@ if __name__ == "__main__":
         if len(df) < min_family_size:
             continue
         ref_locs = []
-        ref_nts = [""] * 161
         for i, row in df.iterrows():
             y = row['True_Delta_Logit']
             b = row['Baseline_MMSplice_Predicted_Delta_Logit']
@@ -1172,8 +1241,9 @@ if __name__ == "__main__":
             nts_true[3-var][loc] = y
             nts_baseline[3-var][loc] = b
             nts_retrained[3-var][loc] = rt
-            ref_locs.append((loc, 3-ref))
-            ref_nts[loc] = nt_list[ref]
+        for loc, nt in enumerate(gene):
+            ref_loc = var_locs[nt]
+            ref_locs.append((loc, 3-ref_loc))
 
         mse_baseline = np.mean(
             (
@@ -1184,13 +1254,13 @@ if __name__ == "__main__":
             np.abs(df['Baseline_MMSplice_Predicted_Delta_Logit']
             - df['True_Delta_Logit'])
         )
-        mse_baseline = str(round(mse_baseline, 3))
-        mae_baseline = str(round(mae_baseline, 3))
+        mse_baseline = f"{mse_baseline:.3f}"
+        mae_baseline = f"{mae_baseline:.3f}"
         rBL = calc_r_with_nan(
             df['Baseline_MMSplice_Predicted_Delta_Logit'],
             df['True_Delta_Logit']
         )
-        rBL = str(round(rBL[0], 3))
+        rBL = f"{rBL[0]:.3f}"
         mse_retrained = np.mean(
             (
                 df['Retrained_MMSplice_Predicted_Delta_Logit']
@@ -1204,16 +1274,19 @@ if __name__ == "__main__":
             df['Retrained_MMSplice_Predicted_Delta_Logit'],
             df['True_Delta_Logit']
         )
-        rRT = str(round(rRT[0], 3))
-        mse_retrained = str(round(mse_retrained, 3))
-        mae_retrained = str(round(mae_retrained, 3))
+        rRT = f"{rRT[0]:.3f}"
 
-        clinvar_df = clinvar_annotations[clinvar_annotations["gene"].apply(lambda x : x in e)].copy()
+        mse_retrained = f"{mse_retrained:.3f}"
+        mae_retrained = f"{mae_retrained:.3f}"
+    
+        clinvar_df = clinvar_annotations[clinvar_annotations["gene"].apply(
+            lambda x : x in e
+        )].copy()
         clinvar_labels = get_all_annotations(clinvar_df)
         clinvar_labels = filter_clinvar_labels(clinvar_labels, nts_true)
             
         fig, ax = plt.subplots(3, figsize=(6,2.5))
-        cmap = plt.colormaps.get_cmap('RdBu').copy()
+        cmap = plt.colormaps.get_cmap('RdBu_r').copy()
         cmap.set_bad(color='white')
 
         true = plot_nssm(
@@ -1261,74 +1334,85 @@ if __name__ == "__main__":
             splice_junctions
         )
         fig.subplots_adjust(right=0.85)
-        add_colorbar(fig, true, [0.87, 0.25, 0.01, 0.5], label="Δlogit(PSI)")
+        # add_colorbar(fig, true, [0.87, 0.25, 0.01, 0.5], label="Δlogit(PSI)")
         ssm_plots_dir = os.path.join(
             output_dir,
             "SSMs",
             "plots"
         )
         os.makedirs(ssm_plots_dir, exist_ok=True)
-        plt.savefig(os.path.join(ssm_plots_dir, f"{e.replace(' ', '_')}.tif"), dpi=300)
-        plt.savefig(os.path.join(ssm_plots_dir, f"{e.replace(' ', '_')}.png"), dpi=300)
+        plt.savefig(
+            os.path.join(
+                ssm_plots_dir,
+                f"{e.replace(' ', '_')}.tif"),
+                dpi=300
+            )
+        plt.savefig(
+            os.path.join(ssm_plots_dir,
+            f"{e.replace(' ', '_')}.png"),
+            dpi=300
+        )
         plt.close()
     
     
-    df = single_vars[single_vars["gene_exon"] == "SCN5A exon 24"]
-    df[df['threshold_1.0_status'] == "corrected"][
-    [
-        "gene_exon",
-        "snp",
-        "Baseline_MMSplice_Predicted_Delta_Logit",
-        "Retrained_MMSplice_Predicted_Delta_Logit",
-        "True_Delta_Logit",
-    ]
-    ]
-    df.to_csv(
-        os.path.join(
-            output_dir,
-            "SSMs",
-            "SCN5A_corrected_threshold_1.csv"
-        ),
-        index=False
-    )
+    # df = single_vars[single_vars["gene_exon"] == "SCN5A exon 24"]
+    # df[df['threshold_1.0_status'] == "corrected"][
+    # [
+        # "gene_exon",
+        # "snp",
+        # "Baseline_MMSplice_Predicted_Delta_Logit",
+        # "Retrained_MMSplice_Predicted_Delta_Logit",
+        # "True_Delta_Logit",
+    # ]
+    # ]
+    # df.to_csv(
+        # os.path.join(
+            # output_dir,
+            # "SSMs",
+            # "SCN5A_corrected_threshold_1.csv"
+        # ),
+        # index=False
+    # )
+# 
+    # df = single_vars[single_vars["gene_exon"] == "SHOX2 exon 2"]
+    # shox2_02 = df[df['threshold_0.2_status'] == "corrected"][
+    # [
+        # "gene_exon",
+        # "snp",
+        # "Baseline_MMSplice_Predicted_Delta_Logit",
+        # "Retrained_MMSplice_Predicted_Delta_Logit",
+        # "True_Delta_Logit",
+    # ]
+    # ]
+    # shox2_02.to_csv(
+        # os.path.join(
+            # output_dir,
+            # "SSMs",
+            # "SHOX2_corrected_threshold_02.csv"
+        # ),
+        # index=False
+    # )
+# 
+    # df = single_vars[single_vars["gene_exon"] == "SHOX2 exon 2"]
+    # df[df['threshold_1.0_status'] == "corrected"][
+    # [
+        # "gene_exon",
+        # "snp",
+        # "Baseline_MMSplice_Predicted_Delta_Logit",
+        # "Retrained_MMSplice_Predicted_Delta_Logit",
+        # "True_Delta_Logit",
+    # ]
+    # ]
+    # shox2_02.to_csv(
+        # os.path.join(
+            # output_dir,
+            # "SSMs",
+            # "SHOX2_corrected_threshold_1.csv"
+        # ),
+        # index=False
+    # )
 
-    df = single_vars[single_vars["gene_exon"] == "SHOX2 exon 2"]
-    shox2_02 = df[df['threshold_0.2_status'] == "corrected"][
-    [
-        "gene_exon",
-        "snp",
-        "Baseline_MMSplice_Predicted_Delta_Logit",
-        "Retrained_MMSplice_Predicted_Delta_Logit",
-        "True_Delta_Logit",
-    ]
-    ]
-    shox2_02.to_csv(
-        os.path.join(
-            output_dir,
-            "SSMs",
-            "SHOX2_corrected_threshold_02.csv"
-        ),
-        index=False
-    )
-
-    df = single_vars[single_vars["gene_exon"] == "SHOX2 exon 2"]
-    df[df['threshold_1.0_status'] == "corrected"][
-    [
-        "gene_exon",
-        "snp",
-        "Baseline_MMSplice_Predicted_Delta_Logit",
-        "Retrained_MMSplice_Predicted_Delta_Logit",
-        "True_Delta_Logit",
-    ]
-    ]
-    shox2_02.to_csv(
-        os.path.join(
-            output_dir,
-            "SSMs",
-            "SHOX2_corrected_threshold_1.csv"
-        ),
-        index=False
-    )
+    
 
     baseline_col = [i for i in all_samples if "Baseline" in i][0]
     true_col = [i for i in all_samples if "True" in i][0]
@@ -1736,11 +1820,11 @@ if __name__ == "__main__":
     ax.set_title(
         "Baseline vs retrained MMSplice\n"
         "Prediction concordance with observed values,\n"
-        "separated by observed ∆logit range"
+        "separated by observed ∆logit(PSI) range"
     )
     for i in range(2):
         for j in range(2):
-            ax.set_xlabel("Observed ∆logit value range")
+            ax.set_xlabel("Observed ∆logit(PSI) value range")
 
     smn = {"bl" : [], "rt" : []}
     area_bl = 0
@@ -1771,7 +1855,7 @@ if __name__ == "__main__":
 
 
     # fig.legend(["baseline", "retrained"], loc=(0.78,0.82))
-    fig.supylabel("Proportion of variants correctly\npredicted to fall in ∆logit range")
+    fig.supylabel("Proportion of variants correctly\npredicted to fall in ∆logit(PSI) range")
     plt.tight_layout()
     plt.savefig(
         os.path.join(
@@ -1832,12 +1916,12 @@ if __name__ == "__main__":
         threshold_func=mse_two_threshold_predictions,
         errf=mse,
         ylabel=(
-            "MSE of variants with\nobserved ∆logit in range\n"
+            "MSE of variants with\nobserved ∆logit(PSI) in range\n"
             "vs predicted ∆logit"
         ),
         title= (
             "Baseline vs retrained MMSplice\n"
-            "per ∆logit range MSE"
+            "per ∆logit(PSI) range MSE"
         )
     )
     plt.savefig(
@@ -1854,12 +1938,12 @@ if __name__ == "__main__":
         threshold_func=mse_two_threshold_predictions,
         errf=mse,
         ylabel=(
-            "MSE of variants with\nobserved ∆logit in range\n"
+            "MSE of variants with\nobserved ∆logit(PSI) in range\n"
             "vs predicted ∆logit"
         ),
         title= (
             "Baseline vs retrained MMSplice\n"
-            "per ∆logit range MSE"
+            "per ∆logit(PSI) range MSE"
         )
     )
     plt.savefig(
@@ -1877,12 +1961,12 @@ if __name__ == "__main__":
         threshold_func=mse_two_threshold_predictions,
         errf=mse,
         ylabel=(
-            "MSE of variants with\nobserved ∆logit in range\n"
+            "MSE of variants with\nobserved ∆logit(PSI) in range\n"
             "vs predicted ∆logit"
         ),
         title= (
             "Baseline vs retrained MMSplice\n"
-            "per ∆logit range MSE"
+            "per ∆logit(PSI) range MSE"
         )
     )
     plt.savefig(
@@ -1955,7 +2039,7 @@ if __name__ == "__main__":
     ax.set_ylabel("Window center (∆logit)", fontsize=9)
     fig.suptitle(
         "MMSplice retrained MSE - MMSplice baseline MSE\n"
-        "For variants with observed ∆logit in window",
+        "For variants with observed ∆logit(PSI) in window",
         fontsize=9
     )
     cbar = plt.colorbar(im, shrink=0.8)
@@ -2038,7 +2122,7 @@ if __name__ == "__main__":
     ax.set_ylabel("Window center (∆logit)", fontsize=9)
     fig.suptitle(
         "MMSplice retrained MAE - MMSplice baseline MAE\n"
-        "For variants with observed ∆logit in window",
+        "For variants with observed ∆logit(PSI) in window",
         fontsize=9
     )
     cbar = plt.colorbar(im, shrink=0.8)
@@ -2114,16 +2198,16 @@ if __name__ == "__main__":
 
     ax.text(-11, 42, "|", fontsize=8)
     ax.text(-10, 42, "|", fontsize=8)
-    ax.text(-11, 43.3, "____", fontsize=7)
-    ax.text(-10.5, 43.3, "|", fontsize=6)
-    ax.text(-10.5, 44.5, "____", fontsize=7)
+    # ax.text(-11, 43.3, "____", fontsize=7)
+    # ax.text(-10.5, 43.3, "|", fontsize=6)
+    # ax.text(-10.5, 44.5, "____", fontsize=7)
     ax.text(-9, 43.5, "1.0 Δlogit(PSI)", fontsize=7)
 
     sm = cm.ScalarMappable(cmap=cmap, norm=norm)
     sm.set_array([])
 
     cbar = plt.colorbar(sm, ax=ax)
-    cbar.set_label("Model ∆MAE (retrained - baseline)\n(Negative favors retrained)")
+    cbar.set_label("Model ∆MAE (retrained - baseline)")
 
     dotplot_file = os.path.join(
         output_dir,
@@ -2198,7 +2282,7 @@ if __name__ == "__main__":
     ticks = ax.get_yticks()
 
     ticks = [(j + 1) * 2 for j in range(20)]
-    tick_labels = [str((i / 40 )) for i in ticks]
+    tick_labels = [f"{i/40:.2f}" for i in ticks]
     ax.set_yticks(ticks)
     ax.set_yticklabels(tick_labels)
     ax.set_title(
@@ -2219,16 +2303,21 @@ if __name__ == "__main__":
 
     ax.text(-11, 42, "|", fontsize=8)
     ax.text(-10, 42, "|", fontsize=8)
-    ax.text(-11, 43.3, "____", fontsize=7)
-    ax.text(-10.5, 43.3, "|", fontsize=6)
-    ax.text(-10.5, 44.5, "____", fontsize=7)
+    # ax.text(-11, 43.3, "____", fontsize=7)
+    # ax.text(-10.5, 43.3, "|", fontsize=6)
+    # ax.text(-10.5, 44.5, "____", fontsize=7)
     ax.text(-9, 43.5, "1.0 Δlogit(PSI)", fontsize=7)
 
     sm = cm.ScalarMappable(cmap=cmap, norm=norm)
     sm.set_array([])
 
     cbar = plt.colorbar(sm, ax=ax)
-    cbar.set_label("Model ∆MAE (retrained - baseline)\n(Negative favors retrained)")
+    cbar.ax.yaxis.set_major_formatter(
+        FuncFormatter(space_pad(cbar.get_ticks()))
+    )
+    cbar.set_label(
+        "Model ∆MAE (retrained - baseline)"
+    )
     recplot_file = os.path.join(
         output_dir,
         "heatmap_all_bins",
@@ -2240,7 +2329,7 @@ if __name__ == "__main__":
 
 
 
-    # Rectangle version
+    # Rectangle version (MSE)
     sizes = [i/20 for i in range(1, 21)]
     matrix = {}
     MIN_CUTOFF = all_samples[true_col].min()
@@ -2271,7 +2360,11 @@ if __name__ == "__main__":
     fig, ax = plt.subplots(1)
     cmap = colormaps.get_cmap("RdBu")
     # v = np.nanmax(np.abs(matrix))
-    norm = mcolors.TwoSlopeNorm(vmin=-1.1, vcenter=0, vmax=1.1)
+    v = float("-inf")
+    for key in matrix:
+        if np.isfinite(matrix[key]):
+            v = max(v, np.abs(matrix[key]))
+    norm = mcolors.TwoSlopeNorm(vmin=-v, vcenter=0, vmax=v)
     for center, l, r, size in matrix:
         box_x = l
         box_width = np.abs(r - l)
@@ -2295,37 +2388,40 @@ if __name__ == "__main__":
     ticks = ax.get_yticks()
 
     ticks = [(j + 1) * 2 for j in range(20)]
-    tick_labels = [str((i / 40 )) for i in ticks]
+    tick_labels = [f"{i/40:.2f}" for i in ticks]
     ax.set_yticks(ticks)
     ax.set_yticklabels(tick_labels)
     ax.set_title(
-        "MMSplice MAE difference after retraining,\n"
+        "MMSplice MSE difference after retraining,\n"
         "across measured Δlogit(PSI) windows of varying size"
     )
 
-    circ = patches.Circle(
-        (9, 43),
-        max(size, 0.2),
-        facecolor="tab:green",
-        linewidth=0.5,
-        edgecolor="purple",
-        alpha=0.7
-    )
+    # circ = patches.Circle(
+        # (9, 43),
+        # max(size, 0.2),
+        # facecolor="tab:green",
+        # linewidth=0.5,
+        # edgecolor="purple",
+        # alpha=0.7
+    # )
     # ax.add_patch(circ)
     # ax.text(-7.6, 42.5, "Measured ∆logit(PSI) between 8.0 and 10.0 →", fontsize=8)
 
     ax.text(-11, 42, "|", fontsize=8)
     ax.text(-10, 42, "|", fontsize=8)
-    ax.text(-11, 43.3, "____", fontsize=7)
-    ax.text(-10.5, 43.3, "|", fontsize=6)
-    ax.text(-10.5, 44.5, "____", fontsize=7)
+    # ax.text(-11, 43.3, "____", fontsize=7)
+    # ax.text(-10.5, 43.3, "|", fontsize=6)
+    # ax.text(-10.5, 44.5, "____", fontsize=7)
     ax.text(-9, 43.5, "1.0 Δlogit(PSI)", fontsize=7)
 
     sm = cm.ScalarMappable(cmap=cmap, norm=norm)
     sm.set_array([])
 
     cbar = plt.colorbar(sm, ax=ax)
-    cbar.set_label("Model ∆MAE (retrained - baseline)\n(Negative favors retrained)")
+    cbar.ax.yaxis.set_major_formatter(
+        FuncFormatter(space_pad(cbar.get_ticks()))
+    )
+    cbar.set_label("Model ∆MSE (retrained - baseline)")
     recplot_file = os.path.join(
         output_dir,
         "heatmap_all_bins",
@@ -2380,6 +2476,7 @@ if __name__ == "__main__":
         y_scale="linear",
         err_func="MSE",
         split_legend=True,
+        set_title=False,
     )
 
     result = stacked_barplot(
@@ -2393,6 +2490,7 @@ if __name__ == "__main__":
         y_scale="linear",
         err_func="MSE",
         split_legend=True,
+        set_title=False,
     )
 
     logging.info("done")
