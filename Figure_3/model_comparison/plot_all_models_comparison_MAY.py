@@ -17,7 +17,7 @@ import pandas as pd
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 from matplotlib.patches import Patch
-from scipy.stats import pearsonr
+from scipy.stats import pearsonr, spearmanr
 import getopt
 import logging
 logging.basicConfig(
@@ -43,6 +43,11 @@ def get_proper_model_name(model_key):
 
 
 def compute_offset(w, n_filters):
+    """
+    compute offset from center for 
+    n barplots (n_filters)
+    where w is the width
+    """
     bar = w/n_filters
     pos = 0 - w/2 + bar/2
     offsets = []
@@ -77,12 +82,29 @@ def align_text(text, max_line = 10):
 
 
 def path_to_file(path):
+    """
+    Get the file name given
+    absolute path and remove
+    any extensions.
+    """
     path, file_ = os.path.split(path)
     file_ = file_.split(".")[0]
     return file_
 
 
 def check_id_col(df):
+    """
+    Returns ID column 
+    for the dataframe. For
+    unmatched samples, use Reference
+    and all others use the variant
+    id to track unique observations.
+
+    Different labelling schemes for
+    different datasets exist, should be
+    kept consistent but this covers cases
+    where they're not.
+    """
     if "Reference" in df:
         return "Reference"
     if "var_id" in df:
@@ -93,14 +115,47 @@ def check_id_col(df):
         return "Variant_ID"
     raise ValueError("FILTER does not have known variant ID column.")
 
-def pearson_str(x, y):
+
+def pearson_str(x, y, incl_rho=False):
+    """
+    Get pearson R value
+    for plotting
+    e.g. 
+    r = 0.60
+    n = 3000
+    onto the plot panel
+    """
     if len(x) < 2:
         return "r=NA\nn=0"
     r, _ = pearsonr(x, y)
+    if incl_rho:
+        rho, _ = spearmanr(x, y)
+        return f"r={r:.2f}\nρ={rho:.2f}\nn={len(x):,}"
     return f"r={r:.2f}\nn={len(x):,}"
 
 
-def scatter_ax(ax, x, y, color, label, alpha=0.10, s=8):
+def scatter_ax(
+        ax,
+        x,
+        y,
+        color,
+        label,
+        alpha=0.10,
+        s=8,
+        r_fontsize=8,
+        set_xlabel=True,
+        xlabel_fontsize=9,
+        set_ylabel=True,
+        ylabel_fontsize=9,
+        set_title=True,
+        title_fontsize=9,
+        tick_fontsize=None,
+        plot_rho=False,
+    ):
+    """
+    Reusable scatterplot function
+    specifically for model predictions.
+    """
     valid = np.isfinite(x) & np.isfinite(y)
     x, y = x[valid], y[valid]
     lim = max(np.abs(np.concatenate([x, y])).max() * 1.05, 1.0)
@@ -111,11 +166,16 @@ def scatter_ax(ax, x, y, color, label, alpha=0.10, s=8):
     ax.set_xlim(-lim, lim)
     ax.set_ylim(-lim, lim)
     ax.set_aspect("equal", adjustable="box")
-    ax.set_xlabel("Predicted Δlogit(PSI)", fontsize=9)
-    ax.set_ylabel("Measured Δlogit(PSI)", fontsize=9)
-    ax.set_title(label, fontsize=9, pad=4)
-    ax.text(0.05, 0.95, pearson_str(x, y),
-            transform=ax.transAxes, va="top", ha="left", fontsize=8)
+    ax.tick_params(axis="both", labelsize=tick_fontsize)
+    if set_xlabel:
+        ax.set_xlabel("Predicted Δlogit(PSI)", fontsize=xlabel_fontsize)
+    if set_ylabel:
+        ax.set_ylabel("Measured Δlogit(PSI)", fontsize=ylabel_fontsize)
+    if set_title:
+        ax.set_title(label, fontsize=title_fontsize, pad=4)
+    ax.text(0.05, 0.95, pearson_str(x, y, incl_rho=plot_rho),
+            transform=ax.transAxes, va="top", ha="left", fontsize=r_fontsize)
+    return
 
 
 def save_fig(fig, dirpath, stem):
@@ -125,9 +185,9 @@ def save_fig(fig, dirpath, stem):
         print(f"  Saved: {path}")
 
 
-def save_single(x, y, color, title, fname, label):
+def save_single(x, y, color, title, fname, label, **kwargs):
     fig, ax = plt.subplots(figsize=(4.2, 4.2), dpi=300)
-    scatter_ax(ax, x, y, color, title)
+    scatter_ax(ax, x, y, color, title, **kwargs)
     plt.tight_layout()
     stem = fname.replace(".pdf", "")
     save_fig(fig, MODEL_OUTDIR[label], stem)
@@ -142,6 +202,62 @@ def r_n(x, y):
     r, _ = pearsonr(x, y)
     return round(float(r), 4), int(len(x))
 
+
+def read_float(opts, key, default=8):
+    s = opts.get(key, default)
+    if isinstance(s, str) and not s:
+        return default
+    try:
+        result = float(s)
+    except ValueError as e:
+        try:
+            result = int(s)
+        except TypeError as e:
+            raise TypeError(f"Could not be read as float: {s}")
+    return result
+
+
+def read_bool(opts, key, default):
+    if key not in opts or not opts[key]:
+        return default
+    s = opts[key]
+    if isinstance(s, bool):
+        return s
+    elif isinstance(s, str):
+        if s.lower() == "false":
+            return False
+        elif s.lower() == "true":
+            return True
+        else:
+            raise ValueError(
+                f"expected bool input to be 'true' or 'false', got '{s}'"
+            )
+    t = type(s)
+    raise TypeError(
+        f"read_bool only accepts inputs of type 'bool' or 'str', got '{t}'"
+    )
+
+
+def get_label_kwargs(model, filter_, label_arrange_mode):
+    kwargs = {
+        "set_xlabel" : True,
+        "set_ylabel" : True,
+        "set_title" : True,
+    }
+    # keep all x axis, y axis and titles
+    if label_arrange_mode == "keep all":
+        return kwargs
+    # remove xaxis if not bottom row for shared axis
+    # remove yaxis if not first col for shared axis
+    elif label_arrange_mode == "figure S3AB":
+        kwargs["set_ylabel"] = model == "Baseline MMSplice"
+        kwargs["set_title"] = True
+        kwargs["set_xlabel"] = filter_ == "0-1 PSI excluded"
+    elif label_arrange_mode == "no title":
+        kwargs["set_title"] = False
+    return kwargs
+
+
 # ── Load arguments ─────────────────────────────────────────────────────────────
 opts, args = getopt.getopt(sys.argv[1:],"", [
     "MEGA_FILE=",
@@ -150,6 +266,14 @@ opts, args = getopt.getopt(sys.argv[1:],"", [
     "FILTER_LABELS=",
     "MODEL_KEYS=",
     "TRUE_COL=",
+    "R_SIZE=",
+    "XLABEL_SIZE=",
+    "YLABEL_SIZE=",
+    "TITLE_SIZE=",
+    "TICK_SIZE=",
+    "LABEL_ARRANGE_MODE=",
+    "SET_PLOT_PARAMS=",
+    "PLOT_RHO=",
     "DEBUG",
     "HELP",
 ])
@@ -167,17 +291,56 @@ if debug:
     FILTERS = ""
     FILTER_LABELS = ""
     TRUE_COL = "avg_delta_logit_pooled"
+    LABEL_ARRANGE_MODE = "keep all"
+    XLABEL_SIZE = 9
+    YLABEL_SIZE = 9
+    TITLE_SIZE = 9
+    TICK_SIZE = None
+    R_SIZE = 8
+    SET_PLOT_PARAMS = False
+    PLOT_RHO = False
 else:
+    print(opts, flush=True)
     MEGA_FILE = opts["--MEGA_FILE"]
     PLOTDIR = opts["--PLOTDIR"]
     FILTERS = opts["--FILTERS"]
     FILTER_LABELS = opts.get("--FILTER_LABELS", "")
     MODEL_KEYS = opts["--MODEL_KEYS"]
     TRUE_COL = opts["--TRUE_COL"]
-    print(opts, flush=True)
+    XLABEL_SIZE = read_float(opts, "--XLABEL_SIZE", 9)
+    YLABEL_SIZE = read_float(opts, "--YLABEL_SIZE", 9)
+    TITLE_SIZE = read_float(opts, "--TITLE_SIZE", 9)
+    TICK_SIZE = read_float(opts, "--TICK_SIZE", 9)
+    R_SIZE = read_float(opts, "--R_SIZE", 8)
+    PLOT_RHO = read_bool(opts, "--PLOT_RHO", False)
+    LABEL_ARRANGE_MODE = opts.get(
+        "--LABEL_ARRANGE_MODE",
+        "keep all"
+    )
+    SET_PLOT_PARAMS = read_bool(opts, "--SET_PLOT_PARAMS", False)
+
+if SET_PLOT_PARAMS:
+    plt.rcParams["font.weight"] = "normal"
+    plt.rcParams["axes.labelweight"] = "normal"
+    plt.rcParams["axes.labelpad"] = 5
+    plt.rcParams["axes.linewidth"]= 1.5
+    plt.rcParams["xtick.labelsize"]= 14
+    plt.rcParams["ytick.labelsize"]= 14
+    plt.rcParams["xtick.major.size"] = 6
+    plt.rcParams["ytick.major.size"] = 6
+    plt.rcParams["xtick.minor.size"] = 3
+    plt.rcParams["ytick.minor.size"] = 3
+    plt.rcParams["xtick.minor.width"] = 1
+    plt.rcParams["ytick.minor.width"] = 1
+    plt.rcParams["xtick.major.width"] = 1.5
+    plt.rcParams["ytick.major.width"] = 1.5
+    plt.rcParams["xtick.color"] = "black"
+    plt.rcParams["ytick.color"] = "black"
+    plt.rcParams["axes.labelcolor"] = "black"
+    plt.rcParams["axes.edgecolor"] = "black"
+
 
 MODEL_KEYS = MODEL_KEYS.split(",")
-
 PROPER_MODELS = []
 proper_model_map = {}
 for m in MODEL_KEYS:
@@ -262,8 +425,18 @@ for f in var_filters:
 
 
 # ── Individual scatter plots ───────────────────────────────────────────────────
+
+
 print("\n── Individual scatter plots ──")
 stats = {}
+kwargs = {
+    "xlabel_fontsize" : XLABEL_SIZE,
+    "ylabel_fontsize" : YLABEL_SIZE,
+    "title_fontsize" : TITLE_SIZE,
+    "r_fontsize" : R_SIZE,
+    "tick_fontsize" : TICK_SIZE,
+    "plot_rho" : PLOT_RHO,
+}
 for filter_ in mega_filtered:
     mega_ = mega_filtered[filter_]
     filter_file_name = filter_file_names[filter_]
@@ -276,21 +449,42 @@ for filter_ in mega_filtered:
         stats[(label,)] = (r, n)
         print(f"  {label:25s}  r={r:.4f}  n={n:,}")
         safe_name = label.lower().replace(" ", "_")
+        kwargs = kwargs | get_label_kwargs(
+            model=label,
+            filter_=filter_plot_name,
+            label_arrange_mode=LABEL_ARRANGE_MODE
+        )
         save_single(
             x,
             y,
             color,
             f"{label} — {filter_plot_name}",
             f"general_bench_{safe_name}_{filter_file_name}.pdf",
-            label
+            label,
+            **kwargs,
         )
 
-    # ── 5-panel scatter (1 row × 5) ───────────────────────────────────────────────
+    # ── 5-panel scatter (1 row × 5) ─────────────────────────────────────
     print("\n── 5-panel scatter ──")
-    fig, axes = plt.subplots(1, 5, figsize=(21, 4.2), dpi=300)
-    for ax, (pred_col, label, color) in zip(axes, MODELS):
+    fig, axes = plt.subplots(1, len(MODELS), figsize=(21, 4.2), dpi=300)
+    i = 0
+    for pred_col, label, color in MODELS:
         sub = mega_[[pred_col, TRUE_COL]].dropna()
-        scatter_ax(ax, sub[pred_col].values, sub[TRUE_COL].values, color, label)
+        title_label = f"{label},\n{filter_plot_name}"
+        kwargs = kwargs | get_label_kwargs(
+            model=label,
+            filter_=filter_plot_name,
+            label_arrange_mode=LABEL_ARRANGE_MODE
+        )
+        scatter_ax(
+            axes[i],
+            sub[pred_col].values,
+            sub[TRUE_COL].values,
+            color,
+            title_label,
+            **kwargs
+        )
+        i += 1
 
     plt.tight_layout()
     save_fig(

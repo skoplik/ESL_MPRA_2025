@@ -1,5 +1,6 @@
 import os
 import pickle
+from collections import defaultdict
 
 ## Import Project
 if __name__ == "__main__":
@@ -282,7 +283,10 @@ def load_splits_dir(data_dir, data_names = None, extension = None):
     if data_names is not None:
         files = data_names
     else:
-        files = os.listdir(data_dir)
+        try:
+            files = os.listdir(data_dir)
+        except FileNotFoundError:
+            return defaultdict(bool), {}
     if extension is not None:
         files = [i for i in files if extension in i]
     loaded_result = {}

@@ -71,7 +71,6 @@ def read_split_file(path):
     return ag_predictions
         
 
-
 help_="""
 Merges predictions from HAL and Pangolin
 into unfiltered alphagenome + spliceai + mmsplice
@@ -89,7 +88,8 @@ if __name__ == "__main__":
         "alphagenome_1Mb_path=",
         "spliceai_path=",
         "mmsplice_path=",
-        "full_data_path=",
+        "hal_data_path=",
+        "pangolin_data_path=",
         "output_path=",
         "debug",
         "help",
@@ -106,13 +106,16 @@ if __name__ == "__main__":
         spliceai_path = "/storage/yu/Projects/P000--ESL_continuation/GitHub/P000--Exon_Skipping_Library/spliceai_and_ag_testing/spliceai_predictions/spliceai_predictions_compass.csv"
         mmsplice_path = "/storage/yu/Projects/P000--ESL_continuation/GitHub/P000--Exon_Skipping_Library/models/mmsplice_revised/mmsplice139/predictions.csv"
         full_data_path = "/storage/yu/Projects/P000--ESL_continuation/Analysis/model_comparison/model_predictions_MAY_v2.csv"
+        hal_data_path = "/storage/yu/Projects/P000--ESL_continuation/Data/hal_pangolin_11_17_26/hal_delta_logit_main_all_junctions.csv"
+        pangolin_data_path = "/storage/yu/Projects/P000--ESL_continuation/Data/hal_pangolin_11_17_26/pangolin_delta_logit_main_all_junctions.csv"
         output_path = "/storage/yu/Projects/P000--ESL_continuation/Data/model_comparison/model_predictions_GCF.csv"
     else:
         alphagenome_16kb_path = opts["--alphagenome_16kb_path"]
         alphagenome_1Mb_path = opts["--alphagenome_1Mb_path"]
         spliceai_path = opts["--spliceai_path"]
         mmsplice_path = opts["--mmsplice_path"]
-        full_data_path = opts["--full_data_path"]
+        pangolin_data_path = opts["--pangolin_data_path"]
+        hal_data_path = opts["--hal_data_path"]
         output_path = opts["--output_path"]
         print(opts, flush=True)
 
@@ -141,25 +144,21 @@ if __name__ == "__main__":
         }
     )
     mmsplice_predictions = read_prediction(mmsplice_path)
-    full_data_predictions = read_prediction(full_data_path)
-    full_data_predictions = full_data_predictions[
-        ~np.isnan(full_data_predictions["alphagenome_delta_logit"])
-    ]
-    full_data_predictions = full_data_predictions[
-        full_data_predictions["snp"] != "none"
-    ]
-
+    hal_data_predictions = read_prediction(hal_data_path)
+    pangolin_data_predictions = read_prediction(pangolin_data_path)
 
     print("alphagenome (16kb) len".ljust(25), len(ag_16kb_predictions))
     print("alphagenome (1Mb) len".ljust(25), len(ag_1Mb_predictions))
     print("spliceai len".ljust(25), len(spliceai_predictions))
     print("mmsplice len".ljust(25), len(mmsplice_predictions))
-    print("full data len".ljust(25), len(full_data_predictions))
+    print("hal data len".ljust(25), len(hal_data_predictions))
+    print("pangolin data len".ljust(25), len(pangolin_data_predictions))
     print_first_key("ag_16kb_predictions", ag_16kb_predictions)
     print_first_key("ag_1Mb_predictions", ag_1Mb_predictions)
     print_first_key("spliceai_predictions", spliceai_predictions)
     print_first_key("mmsplice_predictions", mmsplice_predictions)
-    print_first_key("full_data_predictions", full_data_predictions)
+    print_first_key("hal_data_predictions", hal_data_predictions)
+    print_first_key("pangolin_data_predictions", pangolin_data_predictions)
         
     if len(ag_16kb_predictions) != len(
             set(
@@ -170,9 +169,10 @@ if __name__ == "__main__":
     ag_1Mb_predictions = rename_id_col(ag_1Mb_predictions, id_col)
     spliceai_predictions = rename_id_col(spliceai_predictions, id_col)
     mmsplice_predictions = rename_id_col(mmsplice_predictions, id_col)
-    full_data_predictions = rename_id_col(full_data_predictions, id_col)
+    hal_data_predictions = rename_id_col(hal_data_predictions, id_col)
+    pangolin_data_predictions = rename_id_col(pangolin_data_predictions, id_col)
 
-    if "var_id" not in full_data_predictions:
+    if "var_id" not in hal_data_predictions:
         breakpoint()
 
     df_merged = (
@@ -180,7 +180,8 @@ if __name__ == "__main__":
         .combine_first(ag_1Mb_predictions.set_index(check_id_col(ag_1Mb_predictions)))
         .combine_first(spliceai_predictions.set_index(check_id_col(spliceai_predictions)))
         .combine_first(mmsplice_predictions.set_index(check_id_col(mmsplice_predictions)))
-        .combine_first(full_data_predictions.set_index(check_id_col(full_data_predictions)))
+        .combine_first(hal_data_predictions.set_index(check_id_col(hal_data_predictions)))
+        .combine_first(pangolin_data_predictions.set_index(check_id_col(pangolin_data_predictions)))
         .reset_index()
     )
 
@@ -221,8 +222,11 @@ if __name__ == "__main__":
         raise KeyError(repr(missing_keys))
 
     print_delta_logit_cols(df_merged)
-    df_merged.to_csv(output_path, index=False)
-    print("SAVED TO:", output_path)
+    if not debug:
+        df_merged.to_csv(output_path, index=False)
+        print("SAVED TO:", output_path)
+    else:
+        breakpoint()
     
     logging.info("done")
 

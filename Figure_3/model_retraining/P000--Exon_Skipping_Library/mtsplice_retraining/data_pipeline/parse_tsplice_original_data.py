@@ -7,7 +7,7 @@ import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 
-from spliceai_retraining.data_pipeline.get_genomic_sequences import chrom_pos
+from mtsplice_retraining.data_pipeline.get_genomic_sequences import chrom_pos
 from mtsplice_retraining.data_pipeline.data_split_one_hot_tsplice import encodeDNA, process_sequences_mt
 
 cell_types = ["HEK293", "HeLa", "K562", "MCF7", "HMC3"]

@@ -299,7 +299,7 @@ import tensorflow.keras.backend as K
 from layers import (
     normalize_data_format,
     ConvDNA)  # soft linked to MMSplice's layers.py
-from 
+from \
     mmsplice_retraining.\
     mmsplice_model.\
     global_average_pooling1d_mask0 import GlobalAveragePooling1D_Mask0

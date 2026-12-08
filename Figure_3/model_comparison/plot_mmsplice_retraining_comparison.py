@@ -18,6 +18,7 @@ def calc_r(x,y):
     slope, intercept, r_value, p_value, std_err = stats.linregress(x,y)
     return r_value
 
+
 def comma_separate(num):
     num_str = str(num)
     comma_str = []
@@ -29,8 +30,6 @@ def comma_separate(num):
         n += 1
     comma_str.append(num_str[0])
     return "".join(comma_str[::-1])
-
-
 
 
 COLOR = {
@@ -52,6 +51,11 @@ inputs = [
     "output_dir=",
     "alpha=",
     "s=",
+    "figsize=",
+    "xlabel_fontsize=",
+    "ylabel_fonsize=",
+    "title_fontsize=",
+    "tick_fontsize",
     "debug",
     "help",
 ]
@@ -136,7 +140,11 @@ if __name__ == "__main__":
     sns.scatterplot(x = retr, y = true, alpha=alpha, ax=ax, s=s, color=COLOR["Retrained"])
     ax.set_xlabel('Predicted Δlogit(PSI)')
     ax.set_ylabel('Measured Δlogit(PSI)')
-    ax.set_title(f"Retrained MMSplice {dlogit_key}\npredictions on aggregate data\nn={n}, r={round(r_val, 3)}")
+    ax.set_title(
+        f"Retrained MMSplice {dlogit_key}\n"
+        f"predictions on aggregate data\n"
+        f"n={n}, r={round(r_val, 3)}"
+    )
     ax.plot((-11, 11), (-11, 11), "--", color="gray", lw=0.5, zorder=0)
     ax.set_xlim((-11, 11))
     ax.set_ylim((-11, 11))
@@ -152,8 +160,8 @@ if __name__ == "__main__":
         r_val = calc_r(base, true)
         fig, ax = plt.subplots(figsize=(3.3,3.3), constrained_layout=True)
         sns.scatterplot(x = base, y = true, alpha=alpha, ax=ax, s=s, color=COLOR["Baseline"])
-        ax.set_xlabel('Predicted Δlogit(PSI)')
-        ax.set_ylabel('Measured Δlogit(PSI)')
+        ax.set_xlabel("Predicted Δlogit(PSI)", fontsize=fontsizes["xlabel"])
+        ax.set_ylabel("Measured Δlogit(PSI)", fontsize=fontsizes["ylabel"])
         ax.set_title(
             f"Baseline MMSplice {dlogit_key} on {split.lower()} split\n"
             f"n={n}, r={round(r_val, 3)}"
