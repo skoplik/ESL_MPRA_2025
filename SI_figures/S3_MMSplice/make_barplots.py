@@ -56,6 +56,8 @@ def clip(x, clip_threshold=0.01):
 def read_float(s, default=None):
     if s is None:
         return default
+    elif isinstance(s, bool):
+        raise TypeError(f"read_float: bool '{s}' is not a valid float")
     elif isinstance(s, int):
         return s
     elif isinstance(s, float):
@@ -71,7 +73,7 @@ def read_float(s, default=None):
     else:
         t = type(s)
         raise TypeError(
-            f"read_float: expected float to be int, float or str, got {t}"
+            f"read_float: expected int, float, or None; got {t}"
         )
 
 
@@ -93,11 +95,9 @@ def make_float_labels(ax):
     ticks = ax.get_yticks()[1:-1]
     sigfigs = 0
     for label in tick_labels:
-        text = label._text
+        text = label.get_text()
         if "." in text:
-            sigfigs = max(sigfigs, len(label._text) - 2)
-        else:
-            sigfigs = 0
+            sigfigs = max(sigfigs, len(label.get_text()) - 2)
     if sigfigs == 0:
         labels = [
             str(round(float(t), 1))
@@ -233,7 +233,6 @@ def measurement_class(key):
     return get_class_row
 
 
-
 def is_sdv(key):
     if "psi" in key.lower():
         raise NotImplementedError("is_sdv: No map for psi SDV")
@@ -247,7 +246,6 @@ def is_sdv(key):
         return "NONE"
     return get_class_row
         
-
 
 def make_barplot(
         predictions,
@@ -406,10 +404,6 @@ def make_barplot(
     )
     if layout == "tight":
         plt.tight_layout()
-        print(
-            "tight tight tight! blue, yellow pink, whatever man! "
-            "just keep bringing me that!"
-        )
     plt.savefig(    
         output_path+".png",
         bbox_inches=layout,
@@ -454,8 +448,8 @@ if __name__ == "__main__":
         fontsizes = {
             "ylabel": 11,
             "title": 11,
-            "tick": 8,
-            "legend": 8,
+            "tick": 11,
+            "legend": 10,
             "delta": 11,
         }
     else:
@@ -464,10 +458,10 @@ if __name__ == "__main__":
         output_dir = opts["--output_dir"]
         fontsizes = {
             "delta" : read_float(opts.get("--delta_fontsize", ""), 11),
-            "legend" : read_float(opts.get("--legend_fontsize", ""), 8),
+            "legend" : read_float(opts.get("--legend_fontsize", ""), 10),
             "ylabel" : read_float(opts.get("--ylabel_fontsize", ""), 11),
             "title" : read_float(opts.get("--title_fontsize", ""), 11),
-            "tick" : read_float(opts.get("--xtick_fontsize", ""), 8),
+            "tick" : read_float(opts.get("--xtick_fontsize", ""), 11),
         } 
         print(opts, flush=True)
 

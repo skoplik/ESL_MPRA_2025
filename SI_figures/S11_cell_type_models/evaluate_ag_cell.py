@@ -9,52 +9,54 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
-
-try:
-    import src.esl
-except ModuleNotFoundError:
-    ESL = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-    Figure_3 = os.path.join(ESL, "Figure_3")
-    model_retraining = os.path.join(Figure_3, "model_retraining")
-    project = os.path.join(model_retraining, "P000--Exon_Skipping_Library")
-    sys.path.append(project)
-    try:
-        import src.esl
-    except ModuleNotFoundError:
-        breakpoint()
-try:
-    import cell_type_plot_utils
-except ModuleNotFoundError:
-    ESL = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-    Figure_3 = os.path.join(ESL, "Figure_3")
-    cell_plot_dir = os.path.join(Figure_3, "cell_type_specific_plotting")
-    sys.path.append(cell_plot_dir)
-    try:
-        import cell_type_plot_utils
-    except ModuleNotFoundError:
-        breakpoint()
-
 from scipy.stats import pearsonr
 from collections import defaultdict
 import matplotlib
 import seaborn as sns
+import importlib
 
-from cell_type_plot_utils import (
+ESL = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+try:
+    import Figure_3
+except ModuleNotFoundError:
+    sys.path.append(ESL)
+    try:
+        import Figure_3
+    except:
+        raise ModuleNotFoundError("Could not import repository root.")
+
+project = os.path.join(
+    ESL,
+    "Figure_3",
+    "model_retraining",
+    "P000--Exon_Skipping_Library"
+)
+sys.path.append(project)
+
+from src.esl import (
     cell_types,
     cell_types2,
-    TISSUES,
+    logit,
+    expit,
+    clip,
+)
+from src.load_data import load_splits_dir
+from mtsplice_retraining.model_evaluation.r2_calc import calc_r_with_nan
+from Figure_3.cell_type_specific.gtex_tissues import TISSUES, tissue_mapping
+from Figure_3.cell_type_specific.cell_type_plot_utils import (
     FigureHandler,
     align_text,
     comma_separate,
-    read_float,
-    read_bool,
     remove_parenthesis,
     get_tissue_from_cell,
     pearson_str,
     scatter_ax,
-    get_id_col,
     wrap_xlabel,
+    get_cell_col,
+    get_plot_limit,
 )
+from Figure_3.file_utils import read_bool, read_float, get_id_col
+
 ontology_terms={
     "HEK293" : "UBERON:0001225", # kidney cortex
     "HeLa" : "EFO:0002791", # HeLa
@@ -64,29 +66,13 @@ ontology_terms={
 }
 rev_ontology = {val : key for key, val in ontology_terms.items()}
 
-
-mtsplice_plotting = os.path.dirname(__file__)
-figure_3 = os.path.dirname(mtsplice_plotting)
-model_retraining = os.path.join(figure_3, "model_retraining")
-project_name = "P000--Exon_Skipping_Library"
-PROJECT_ROOT = os.path.join(model_retraining, project_name)
-sys.path.append(PROJECT_ROOT)
-
-from src.esl import cell_types, cell_types2
-from mtsplice_retraining.model_evaluation.r2_calc import (
-    calc_r_with_nan,
-)
-from src.load_data import load_splits_dir
-from src.esl import logit, expit, clip
-
-
 def filter_df(a, b, col_a=None, col_b=None):
     """
     filter df a baseed on references in b
     """
     if col_a is None:
         col_a = get_id_col(a)
-    elif col_b is None:
+    if col_b is None:
         col_b = get_id_col(b)
     ref_list = b[col_b].tolist()
     a = a.set_index(col_a).loc[ref_list]
@@ -188,10 +174,7 @@ def get_ag_var_dlogit(
                 continue
             id_ = row["Reference"]
             if id_ not in var_to_ref:
-                try:
-                    deltas[delta_key][key_new].append(np.nan)
-                except AttributeError:
-                    breakpoint()
+                deltas[delta_key][key_new].append(np.nan)
             else:
                 ref = var_to_ref[id_]
                 j = ref_to_i[ref]
@@ -204,30 +187,6 @@ def get_ag_var_dlogit(
     return
 
 
-def get_cell_col(df, key, cell, cell2):
-    if key in df:
-        return df[key]
-    rep_key = key.replace(cell, cell2)
-    if rep_key in df:
-        return df[rep_key]
-    raise KeyError(key)
-
-
-def get_plot_limit(df_x, df_y, x_key, y_key):
-    lim = float("-inf")
-    for c, cell in enumerate(cell_types):
-        cell2 = cell.replace("HEK293", "HEK")
-        x = get_cell_col(df_x, f"{cell}{x_key}", cell, cell2)
-        y = get_cell_col(df_y, f"{cell}{y_key}", cell, cell2)
-        lim = np.nanmax(
-            [lim,
-            np.max(x),
-            np.abs(np.min(x)),
-            np.max(y),
-            np.abs(np.min(y))]
-        )
-    lim += 0.1
-    return -lim, lim
      
 
 def ag_cell_scatterplot(
@@ -304,7 +263,7 @@ def ag_cell_scatterplot(
         )
         text_y -= (y_size) * 0.1
         ax[c].text(text_x, text_y,
-            f"n=${n}$",
+            f"n={n}",
             horizontalalignment='left',
             verticalalignment='top',
             color="black",

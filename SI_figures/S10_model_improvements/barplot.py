@@ -31,6 +31,8 @@ def stacked_barplot(
         legend_fontsize=5,
     ):
 
+    if isinstance(splits, str):
+        splits = [splits]
 
     if plot_dirs is None and save:
         raise ValueError("plot_dirs not provided but save is True")
@@ -118,6 +120,8 @@ def stacked_barplot(
             values = bars_df[[s + "_n" for s in splits]].iloc[i]
             continue
         elif i == len(bars_df) - 1:
+            gray_values = bars_df[[s + "_n" for s in splits]].iloc[i]
+            values += gray_values
             exons = {s + "_exon" : f"Other ({s})" for s in splits} 
         
         colors = ["white"] * len(splits)
@@ -134,9 +138,6 @@ def stacked_barplot(
             linewidth=lw,
         )
         for j, s in enumerate(splits):
-            # rgba_color = bars[j].get_facecolor()
-            # rgba_darker = [i * 0.6 for i in rgba_color]
-            # bars[j].set_edgecolor(mcolors.to_hex(rgba_darker))
             if j > 0:
                 bars[j].set_edgecolor(color_key[min(i, len(color_key) - 1)])
             else:
@@ -149,10 +150,6 @@ def stacked_barplot(
             legend_labels.append(exons[s + "_exon"])
         bottom = [b + v for b, v in zip(bottom, values)]
 
-    # for j, s in enumerate(splits):
-    #     split_legend_handle[s].append(bars[j])
-    #     split_legend_label[s].append(f"Other ({s})")
-
     scale_title = scale
     scale_title = scale.replace("d", "Δ")
     scale_title = scale_title.replace("logit", "logit(PSI)")
@@ -161,17 +158,11 @@ def stacked_barplot(
     ax.set_xlabel("Split", fontsize=6)
     ax.set_ylabel(f"Number of variants with\nlower {err_func} in retrained MMSplice", fontsize=6)
     ax.tick_params(axis='both', labelsize=7)
-    # if y_scale == "log":
-    #     def power_of_ten(x, pos):
-    #         return f"$10^{{{int(x)}}}$"
-    #     ax.yaxis.set_major_formatter(ticker.FuncFormatter(power_of_ten))
     if set_title:
         fig.suptitle(
             f"MMSplice retrained variants with lower {err_func}\nthan "
             f"baseline MMSplice per exon family,\n"
             f"measured |{scale_title}| > {threshold}", fontsize=8,
-            # y=0.98,
-            # x=0.72/2,
         )
     if y_scale == "log":
         plt.yscale("log")
@@ -204,7 +195,6 @@ def stacked_barplot(
                 fontsize=legend_fontsize,
                 title_fontsize=legend_fontsize+1,
             )
-            # y -= 0.55
             x += 0.97
             legends.append(legend)
             ax.add_artist(legends[-1])
@@ -222,8 +212,6 @@ def stacked_barplot(
         
     if plot_name is None:
         plot_name = f"top_exons_mmsplice_{threshold}_{scale}"
-    # plt.tight_layout(rect=[0, 0, 0.72, 1])
-    # plt.tight_layout()
     if not save:
         return split_legend_handle
     for plot_dir in plot_dirs:

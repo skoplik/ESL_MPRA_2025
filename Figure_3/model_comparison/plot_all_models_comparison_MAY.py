@@ -208,13 +208,9 @@ def read_float(opts, key, default=8):
     if isinstance(s, str) and not s:
         return default
     try:
-        result = float(s)
-    except ValueError as e:
-        try:
-            result = int(s)
-        except TypeError as e:
-            raise TypeError(f"Could not be read as float: {s}")
-    return result
+        return float(s)
+    except (TypeError, ValueError):
+        raise TypeError(f"Could not be read as float: {s}")
 
 
 def read_bool(opts, key, default):
@@ -295,7 +291,7 @@ if debug:
     XLABEL_SIZE = 9
     YLABEL_SIZE = 9
     TITLE_SIZE = 9
-    TICK_SIZE = None
+    TICK_SIZE = 9
     R_SIZE = 8
     SET_PLOT_PARAMS = False
     PLOT_RHO = False

@@ -27,7 +27,7 @@ if __name__ == "__main__":
         PROJECT_ROOT = os.path.join(tree, node)
         if node != PROJECT_NAME:
             # couldn't find project folder 
-            raise ModuleNotFoundError(f"Could not find project directory {PROJECT_NAME}")
+            raise ModuleNotFoundError(f"Could not find project directory ({project_name}).")
         if PROJECT_ROOT not in sys.path:
             sys.path.append(PROJECT_ROOT)
 
@@ -285,8 +285,8 @@ def load_splits_dir(data_dir, data_names = None, extension = None):
     else:
         try:
             files = os.listdir(data_dir)
-        except FileNotFoundError:
-            return defaultdict(bool), {}
+        except FileNotFoundError as e:
+            raise e
     if extension is not None:
         files = [i for i in files if extension in i]
     loaded_result = {}
@@ -312,8 +312,6 @@ def load_splits_dir(data_dir, data_names = None, extension = None):
             loaded_result[doc] = False
             continue
     return loaded_result, loaded_files
-
-
 
 
 if __name__ == "__main__":

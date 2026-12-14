@@ -102,6 +102,7 @@ if __name__ == "__main__":
         "alphagenome_method=",
         "use_strand_info=",
         "parallel_split=",
+        "n_gpus=",
         "help",
         "debug",
     ])
@@ -137,6 +138,7 @@ if __name__ == "__main__":
         prediction_don_offset = 0
         parallel_split = None
         use_strand_info = False
+        n_gpus = 4
     # Load model (from alphagenome finetune)
     else:
         debug = False
@@ -168,6 +170,9 @@ if __name__ == "__main__":
         prediction_don_offset = int(opts["--donor_offset"])
         use_strand_info = bool_map(opts["--use_strand_info"])
         parallel_split = opts.get("--parallel_split", "")
+        n_gpus = opts.get("--n_gpus", "")
+        if not n_gpus:
+            n_gpus = 4
         if not parallel_split:
             parallel_split = None
         else:
@@ -214,8 +219,7 @@ def get_splice_scores(seq):
     return out.splice_sites.values, offset
 
 
-N_CARDS = 4
-def split_df_parallel(df, parallel_split, n_workers = N_CARDS):
+def split_df_parallel(df, parallel_split, n_workers = 4):
     """
     Split dataframe into four to process in parallel.
     0-indexed (0, 1, 2, 3) for 4 workers
@@ -500,7 +504,7 @@ if __name__ == "__main__":
     
     # read in ESL data
     merged_df = pd.read_csv(merged_df_path)
-    merged_df = split_df_parallel(merged_df, parallel_split)
+    merged_df = split_df_parallel(merged_df, parallel_split, n_gpus)
     if parallel_split is not None:
         output_tsv = output_tsv.replace(
             ".tsv",

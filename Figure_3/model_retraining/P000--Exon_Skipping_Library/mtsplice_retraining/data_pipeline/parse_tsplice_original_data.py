@@ -4,14 +4,18 @@ import os
 import numpy as np
 import pandas as pd
 import sys
+from collections import Counter
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
-
 
 from mtsplice_retraining.data_pipeline.get_genomic_sequences import chrom_pos
 from mtsplice_retraining.data_pipeline.data_split_one_hot_tsplice import encodeDNA, process_sequences_mt
+from src.esl import (]
+    SMN2_INTRON6 as SMN2_intron6,
+    SMN2_INTRON7 as SMN2_intron7,
+    cell_types,
+    cell_types2,
+)
 
-cell_types = ["HEK293", "HeLa", "K562", "MCF7", "HMC3"]
-cell_types2 = [i if i != "HEK293" else "HEK" for i in cell_types]
 TISSUES = [
     'Retina - Eye', 'RPE/Choroid/Sclera - Eye', 'Subcutaneous - Adipose',
     'Visceral (Omentum) - Adipose', 'Adrenal Gland', 'Aorta - Artery',
@@ -33,6 +37,7 @@ TISSUES = [
     'Ileum - Small Intestine', 'Spleen', 'Stomach', 'Testis', 'Thyroid',
     'Uterus', 'Vagina', 'Whole Blood'
 ]
+
 
 def process_sequences_mt(exon, intron1, intron2):
     original_sizes = (len(exon), len(intron1), len(intron2))
@@ -573,24 +578,7 @@ if __name__ == "__main__":
     val_y_dlogit = cell_delta_logit(val[2], clip_threshold=clip_threshold)
     test_y_dlogit = cell_delta_logit(test[2], clip_threshold=clip_threshold)
 
-    from collections import Counter
 
-    acceptors = {"+": Counter(), "-": Counter()}
-    donors = {"+": Counter(), "-": Counter()}
-
-    for i, meta in enumerate(metadata):
-        sample_id = meta[0]
-        strand = psi_df.iloc[sample_id]["exon_strand"]
-
-        acceptors[strand][decoded_seqL[i][298:300]] += 1
-        donors[strand][decoded_seqR[i][100:102]] += 1
-
-    print(acceptors)
-    print(donors)
-
-
-    breakpoint()
-    " test process NaNs "
     ### Processing NaNs
     # like with the ESL data, drop in train if all values are NaN
     # and drop in val/test if any values are NaN

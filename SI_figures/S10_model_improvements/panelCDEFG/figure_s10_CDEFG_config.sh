@@ -1,0 +1,10 @@
+#!/bin/bash
+output_dir="." 
+all_predictions_path="../../../Figure_3/model_comparison/model_predictions_GCF.csv"
+merged_df_path="../../../Data_Pre-Processing/Post-process_STAR_PSIs/output/merged_05_23_2026.csv"
+clinvar_annotations="../../../Data_Pre-Processing/supertable_ClinVar_matched_in_supertable.tsv"
+mse_improvements_dir="/storage/yu/Projects/P000--ESL_continuation/GitHub/P000--Exon_Skipping_Library/models/mmsplice_revised/mmsplice139/improved_mse_mae_exons"
+nssm_exons="SCN5A_exon_24,SHOX2_exon_2"
+min_family_size="10"
+nssm_vmin="-6"
+nssm_vmax="6"

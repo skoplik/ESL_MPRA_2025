@@ -1762,6 +1762,9 @@ def tsplice_data_pipeline3(
     ) 
      
     tsplice_data_dir = tsplice_output_dir
+    if not os.path.exists(tsplice_data_dir):
+        print(f"creating tsplice_data_dir (tsplice_data_dir)")
+        os.mkdir(tsplice_data_dir)
     tsplice_data = {}
     for d in ("train", "val", "test"):
         tsplice_cell_mean = [tsplice_cell_means[d]]
@@ -1952,6 +1955,9 @@ def tsplice_data_pipeline3(
         (len(mtsplice_cell_means["test"]), 1)
     ) 
     mtsplice_data_dir = mtsplice_output_dir
+    if not os.path.exists(mtsplice_data_dir):
+        print(f"creating mtsplice_data_dir (mtsplice_data_dir)")
+        os.mkdir(mtsplice_data_dir)
     mtsplice_data = {}
     for d in ("train", "val", "test"):
         mtsplice_cell_mean = [mtsplice_cell_means[d]]
@@ -1975,10 +1981,20 @@ def tsplice_data_pipeline3(
             path_y = os.path.join(mtsplice_data_dir, out_key_y + ".p")
             path_m = os.path.join(mtsplice_data_dir, out_key_m + ".csv")
             path_psi = os.path.join(mtsplice_data_dir, out_key_psi + ".p")
-            save_pickle(
-                data=data_x,
-                path=path_x,
-            )
+            try:
+                save_pickle(
+                    data=data_x,
+                    path=path_x,
+                )
+            except FileNotFoundError as e:
+                print("DATA PATH X", path_x)
+                print("CURR DIRECTORY", os.get_cwd())
+                path_test = path_x.split("/")
+                path_curr = path_test[0]
+                for i in path_test:
+                    print(path_curr, os.path.exists(path_curr))
+                    path_curr = os.path.join(path_curr, i)
+                raise e
             save_pickle(
                 data=data_y,
                 path=path_y,

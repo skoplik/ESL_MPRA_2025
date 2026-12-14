@@ -93,12 +93,25 @@ if __name__ == "__main__":
 
     loaded, data = load_splits_dir(data_dir)
 
+    if not os.path.exists(mmsplice_baseline_dir):
+        # clone MMSplice git repo
+        url = "https://github.com/gagneurlab/MMSplice_MTSplice.git"
+        dest = mmsplice_baseline_dir
+        subprocess.run(["git", "clone", url, dest], check=True)
+
+    if not os.path.exists(output_dir):
+        os.mkdir(output_dir)
     
+    mmsplice_baseline_model_dir = os.path.join(
+        mmsplice_baseline_dir,
+        "mmsplice",
+        "models",
+    )
     mmsplice_baseline = get_saved_mmsplice(
-        saved_model_path=mmsplice_baseline_dir
+        saved_model_path=mmsplice_baseline_model_dir
     )
     mmsplice_retrained = get_saved_mmsplice(
-        saved_model_path=mmsplice_baseline_dir
+        saved_model_path=mmsplice_baseline_model_dir
     )
     predictions_base = {}
     predictions_rt = {}
@@ -137,7 +150,7 @@ if __name__ == "__main__":
     predictions_df = pd.DataFrame(predictions_df)
     predictions_path = os.path.join(
         output_dir,
-        "predictions.csv"
+        "mmsplice_predictions.csv"
     )
     if debug:
         breakpoint()

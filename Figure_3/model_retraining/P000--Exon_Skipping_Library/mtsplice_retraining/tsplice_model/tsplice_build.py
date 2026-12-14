@@ -32,7 +32,13 @@ def load_mtsplice(MMSplice_MTSplice_path):
 
 
 # Loading
-def get_single_model_custom_loss(model_indx=0, scale = "psi", mt_splice = None, scale_output = False, MMSplice_MTSplice_path=""):
+def get_single_model_custom_loss(
+        model_indx=0,
+        scale="psi",
+        mt_splice=None,
+        scale_output=False,
+        MMSplice_MTSplice_path=""
+    ):
     
     """
     Loads models from the MTSplice Github,
