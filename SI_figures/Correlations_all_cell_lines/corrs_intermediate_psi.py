@@ -168,7 +168,7 @@ def make_combined_plot(psi_low, psi_high):
     ]
 
     fig, axes = plt.subplots(3, 5, figsize=(18, 11))
-    fig.subplots_adjust(hspace=0.35, wspace=0.08)
+    fig.subplots_adjust(hspace=0.45, wspace=0.08)
 
     for row, (metric, xlabel, ylabel, lim) in enumerate(metrics):
         for col, (cl, p) in enumerate(zip(cell_line_names, cell_prefixes)):
@@ -212,11 +212,8 @@ def make_combined_plot(psi_low, psi_high):
             if row == 0:
                 ax.set_title(cl, fontsize=10, fontweight="bold", pad=6)
 
-            # X labels only on bottom row
-            if row == 2:
-                ax.set_xlabel(xlabel, fontsize=9)
-            else:
-                ax.set_xlabel("")
+            # X label on every row: each row is a different metric
+            ax.set_xlabel(xlabel, fontsize=9)
 
             # Y labels only on leftmost column
             if col == 0:
