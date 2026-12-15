@@ -26,7 +26,7 @@ ensure_csv() {
         return 0
     fi
     if [[ -f "${csv}.gz" ]]; then
-        gzip -d "${csv}.gz"
+        gzip -dk "${csv}.gz"
         return $?
     fi
     echo "Error: neither '$csv' nor '${csv}.gz' exists" >&2

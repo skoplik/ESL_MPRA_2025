@@ -3,8 +3,8 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --time=72:00:00
 #SBATCH --mem=40G
-#SBATCH --error=bash_outputs/run_all_panels.sh.%J.err
-#SBATCH --output=bash_outputs/run_all_panels.sh.%J.out
+#SBATCH --error=bash_outputs/run_all_s10_panels.sh.%J.err
+#SBATCH --output=bash_outputs/run_all_s10_panels.sh.%J.out
 #SBATCH -p yu
 #SBATCH --gres=gpu:1
 
@@ -30,7 +30,7 @@ ensure_csv() {
     fi
 
     if [[ -f "${csv}.gz" ]]; then
-        gzip -d "${csv}.gz"
+        gzip -dk "${csv}.gz"
         return $?
     fi
 
@@ -46,7 +46,7 @@ ensure_tsv() {
     fi
 
     if [[ -f "${tsv}.gz" ]]; then
-        gzip -d "${tsv}.gz"
+        gzip -dk "${tsv}.gz"
         return $?
     fi
 
@@ -123,13 +123,13 @@ python3 $script \
 python3 "$manifest_script" \
 --figure_number="S10" \
 --figure_panel="A" \
---description="Baseline MMSplice scttaerplots on test set" \
+--description="Baseline MMSplice scatterplots on test set" \
 --manifest_path="$manifest_path" \
 --figure_paths="SI_figures/S10_model_improvements/panelAB/MMSplice/general_bench_baseline_mmsplice_mmsplice_test_set.pdf,SI_figures/S10_model_improvements/panelAB/MMSplice/general_bench_baseline_mmsplice_mmsplice_test_0_or_1_filter.pdf"
 python3 "$manifest_script" \
 --figure_number="S10" \
 --figure_panel="B" \
---description="AlphaGenome variant effecr prediction on test sets" \
+--description="AlphaGenome variant effect prediction on test sets" \
 --manifest_path="$manifest_path" \
 --figure_paths="SI_figures/S10_model_improvements/panelAB/AlphaGenome/general_bench_alphagenome_16kb_mmsplice_test_set.pdf,SI_figures/S10_model_improvements/panelAB/AlphaGenome/general_bench_alphagenome_16kb_mmsplice_test_0_or_1_filter.pdf"
 
@@ -161,7 +161,7 @@ python3 "$manifest_script" \
 python3 "$manifest_script" \
 --figure_number="S10" \
 --figure_panel="E" \
---description="Exon families in val and test with lower MSE barplot (threshold=0.2)" \
+--description="Exon families in val and test with lower MSE barplot (threshold=1.0)" \
 --manifest_path="$manifest_path" \
 --figure_paths="SI_figures/S10_model_improvements/panelCDEFG/stacked_barplots/mmsplice_mse_improved_exons_bar_1_val_test.pdf"
 python3 "$manifest_script" \

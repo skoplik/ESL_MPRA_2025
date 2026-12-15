@@ -30,7 +30,7 @@ ensure_csv() {
     fi
 
     if [[ -f "${csv}.gz" ]]; then
-        gzip -d "${csv}.gz"
+        gzip -dk "${csv}.gz"
         return $?
     fi
 
@@ -69,7 +69,7 @@ python3 "$manifest_script" \
 --figure_panel="A" \
 --description="Schematic of the model inference workflow" \
 --manifest_path="$manifest_path" \
---figure_paths="SCHEMATIC-no-plot" \
+--figure_paths="SCHEMATIC-no-plot"
 
 cd $figure_3/panelB
 source figure_3_bars_config.sh

@@ -34,6 +34,7 @@ from Figure_3.cell_type_specific.cell_type_plot_utils import (
     get_tissue_from_cell,
     pearson_str,
     scatter_ax,
+    print_cell_rvalues,
 )
 from Figure_3.cell_type_specific.gtex_tissues import TISSUES, tissue_mapping
 from Figure_3.cell_type_specific.mingap import filter_mingap
@@ -135,6 +136,8 @@ if __name__ == "__main__":
         constrained_layout=True,
         figsize=(17, 4.96)
     )
+    rvals = []
+    rhovals = []
     for c, cell in enumerate(cell_types):
         x = tsplice_predictions_split[f'{cell}_tsplice_baseline_dlogit']
         y = tsplice_predictions_split[f'{cell}_true_dlogit']
@@ -152,7 +155,7 @@ if __name__ == "__main__":
             f"Measured ∆logit(PSI)\n({cell} {cell_type_formula_no_par})",
             25
         )
-        scatter_ax(
+        r, rho = scatter_ax(
             ax=ax[c],
             x=x,
             y=y,
@@ -167,6 +170,9 @@ if __name__ == "__main__":
             ylim=2.75,
             fontsize=fontsize,
         )
+        rvals.append(r)
+        rhovals.append(rho)
+    print_cell_rvalues(rvals, rhovals, label="TSplice baseline")
     figure.save(f"tsplice_baseline_{split}")
 
     fig, ax = plt.subplots(
@@ -174,6 +180,8 @@ if __name__ == "__main__":
         constrained_layout=True,
         figsize=(17, 4.96)
     )
+    rvals = []
+    rhovals = []
     for c, cell in enumerate(cell_types):
         x = tsplice_predictions_split[f'{cell}_tsplice_retrained_dlogit']
         y = tsplice_predictions_split[f'{cell}_true_dlogit']
@@ -184,7 +192,7 @@ if __name__ == "__main__":
             f"Measured ∆logit(PSI)\n{cell_type_formula}",
             25
         )
-        scatter_ax(
+        r, rho = scatter_ax(
             ax=ax[c],
             x=x,
             y=y,
@@ -199,6 +207,9 @@ if __name__ == "__main__":
             ylim=2.75,
             fontsize=fontsize,
         )
+        rvals.append(r)
+        rhovals.append(rho)
+    print_cell_rvalues(rvals, rhovals, label="TSplice retrained")
     figure.save(f"tsplice_retrained_{split}")
 
     logging.info("done")

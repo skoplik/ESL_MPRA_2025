@@ -15,8 +15,8 @@ bash_scripts="."
 parallel_split=$1
 
 ### Define config file and conda environment
-config_file="$bash_scripts/alphagenome_predict_config.sh"
-conda_env="tf_2.17_cuda_12.3"
+config_file="$bash_scripts/alphagenome_predict_config_16kb.sh"
+conda_env="alphagenome"
 ###
 
 source ~/.bashrc
@@ -39,23 +39,23 @@ else
     pwd
     exit 1
 fi
-source $config_file
+source "$config_file"
 
 echo "Activating conda environment: $conda_env"
 conda activate $conda_env
 
 set -e
-python3 $script \
---alphagenome_path=$alphagenome_path \
---merged_df_path=$merged_df_path \
---output_tsv=$output_tsv \
---alphagenome_track=$alphagenome_track \
---alphagenome_method=$alphagenome_method  \
---output_tsv=$output_tsv \
---alphagenome_track=$alphagenome_track \
---donor_offset=$donor_offset \
---acceptor_offset=$acceptor_offset \
---alphagenome_context=$alphagenome_context \
---use_strand_info=$use_strand_info \
---parallel_split=$parallel_split \
---n_gpus=4
+python3 "$script" \
+--alphagenome_path="$alphagenome_path" \
+--merged_df_path="$merged_df_path" \
+--output_tsv="$output_tsv" \
+--alphagenome_track="$alphagenome_track" \
+--alphagenome_method="$alphagenome_method" \
+--output_tsv="$output_tsv" \
+--alphagenome_track="$alphagenome_track" \
+--donor_offset="$donor_offset" \
+--acceptor_offset="$acceptor_offset" \
+--alphagenome_context="$alphagenome_context" \
+--use_strand_info="$use_strand_info" \
+--parallel_split="$parallel_split" \
+--n_gpus="4"

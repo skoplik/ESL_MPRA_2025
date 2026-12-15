@@ -32,6 +32,7 @@ from Figure_3.cell_type_specific.cell_type_plot_utils import (
     get_tissue_from_cell,
     pearson_str,
     scatter_ax,
+    print_cell_rvalues,
 )
 from Figure_3.cell_type_specific.gtex_tissues import TISSUES, tissue_mapping
 from Figure_3.cell_type_specific.mingap import filter_mingap
@@ -144,6 +145,8 @@ if __name__ == "__main__":
         constrained_layout=True,
         figsize=(17, baseline_fig_height)
     )
+    rvals = []
+    rhovals = []
     for c, cell in enumerate(cell_types):
         x = mtsplice_predictions_split[f'{cell}_mtsplice_baseline_dlogit']
         y = mtsplice_predictions_split[f'{cell}_true_dlogit']
@@ -157,7 +160,7 @@ if __name__ == "__main__":
             )
 
         # label = "MTSplice baseline\n(CELL)"
-        scatter_ax(
+        r, rho = scatter_ax(
             ax=ax[c],
             x=x,
             y=y,
@@ -175,6 +178,9 @@ if __name__ == "__main__":
             ylim=9.3,
             fontsize=fontsize,
         )
+        rvals.append(r)
+        rhovals.append(rho)
+    print_cell_rvalues(rvals, rhovals, label="MTSplice baseline")
     figure.save(f"mtsplice_baseline_{split}")
 
     fig, ax = plt.subplots(
@@ -182,6 +188,8 @@ if __name__ == "__main__":
         constrained_layout=True,
         figsize=(17, retrained_fig_height)
     )
+    rvals = []
+    rhovals = []
     for c, cell in enumerate(cell_types):
         x = mtsplice_predictions_split[f'{cell}_mtsplice_retrained_dlogit']
         y = mtsplice_predictions_split[f'{cell}_true_dlogit']
@@ -192,7 +200,7 @@ if __name__ == "__main__":
             f"Measured ∆logit(PSI) {cell_type_formula}",
             25
         )
-        scatter_ax(
+        r, rho = scatter_ax(
             ax=ax[c],
             x=x,
             y=y,
@@ -206,6 +214,10 @@ if __name__ == "__main__":
             ylim=9.3,
             fontsize=fontsize,
         )
+        rvals.append(r)
+        rhovals.append(rho)
+
+    print_cell_rvalues(rvals, rhovals, label="MTSplice retrained")
     figure.save(f"mtsplice_retrained_{split}")
 
     logging.info("done")

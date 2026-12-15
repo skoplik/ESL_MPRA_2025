@@ -20,7 +20,7 @@ ensure_csv() {
     fi
 
     if [[ -f "${csv}.gz" ]]; then
-        gzip -d "${csv}.gz"
+        gzip -dk "${csv}.gz"
         return $?
     fi
 

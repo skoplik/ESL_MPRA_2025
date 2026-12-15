@@ -132,7 +132,7 @@ def mmsplice_scatterplot(
 
 
 def mmsplice_diff_colorbar(base, retr, true, ax, fig):
-    fig.set_constrained_layout(False)
+    fig.set_constrained_layout(True)
     
     mae_base = np.abs(base - true)
     mae_retr = np.abs(retr - true)
@@ -195,7 +195,9 @@ def mmsplice_diff_colorbar(base, retr, true, ax, fig):
     cax.set_yticks([])
     cax.set_xticks([])
     sm = cm.ScalarMappable(cmap=cmap, norm=norm)
-    cbar = plt.colorbar(sm, ax=ax, shrink=0.3, location="right")
+
+    cbar = plt.colorbar(sm, ax=ax, shrink=0.4, location="right")
+    cbar.outline.set_linewidth(0)
     cbar.set_label(
         "Model ∆MAE (retrained - baseline)"
     )
@@ -281,14 +283,15 @@ if __name__ == "__main__":
         path = os.path.join(output_dir, plot_name)
         plt.savefig(
             path + ".pdf",
-            bbox_inches="tight",
+            dpi=300,
+            # bbox_inches="tight",
             pad_inches="layout"
         )
         print("saved", path + ".pdf")
         plt.savefig(
             path + ".png",
             dpi=300,
-            bbox_inches="tight",
+            # bbox_inches="tight",
             pad_inches="layout"
         )
         print("saved", path + ".png")

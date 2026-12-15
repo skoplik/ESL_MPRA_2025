@@ -54,6 +54,7 @@ from Figure_3.cell_type_specific.cell_type_plot_utils import (
     wrap_xlabel,
     get_cell_col,
     get_plot_limit,
+    print_cell_rvalues,
 )
 from Figure_3.file_utils import read_bool, read_float, get_id_col
 
@@ -201,6 +202,8 @@ def ag_cell_scatterplot(
         fontsize=11,
         fig_width=17,
         fig_height=3.3,
+        curie_to_biosample=None,
+        incl_text=True,
     ):
     if xlim is None or ylim is None:
         xlim = get_plot_limit(df_x, df_y, x_key, y_key)
@@ -211,6 +214,8 @@ def ag_cell_scatterplot(
         figsize=(fig_width, fig_height),
         constrained_layout=True
     )
+    rvals = []
+    rhovals = []
     for c, cell in enumerate(cell_types):
         cell2 = cell.replace("HEK293", "HEK")
         x = get_cell_col(df_x, f"{cell}{x_key}", cell, cell2)
@@ -221,6 +226,8 @@ def ag_cell_scatterplot(
         r_c = "tab:red" if r < 0 else "black"
         rho = calc_r_with_nan(x, y, stat="spearman")[0]
         rho_c = "tab:red" if rho < 0 else "black"
+        rvals.append(r)
+        rhovals.append(rho)
         r = round(r, 2)
         rho = str(round(rho, 2))
         n = comma_separate(len(x))
@@ -246,29 +253,30 @@ def ag_cell_scatterplot(
         y_size = ylim[1] - ylim[0]
         text_x = xlim[0] + (x_size) * 0.05
         text_y = ylim[1] - (y_size) * 0.05
-        ax[c].text(text_x, text_y,
-            f"r=${r}$",
-            horizontalalignment='left',
-            verticalalignment='top',
-            color=r_c,
-            fontsize=11,
-        )
-        text_y -= (y_size) * 0.1
-        ax[c].text(text_x, text_y,
-            f"ρ=${rho}$",
-            horizontalalignment='left',
-            verticalalignment='top',
-            color=rho_c,
-            fontsize=11,
-        )
-        text_y -= (y_size) * 0.1
-        ax[c].text(text_x, text_y,
-            f"n={n}",
-            horizontalalignment='left',
-            verticalalignment='top',
-            color="black",
-            fontsize=11,
-        )
+        if incl_text:
+            ax[c].text(text_x, text_y,
+                f"r=${r}$",
+                horizontalalignment='left',
+                verticalalignment='top',
+                color=r_c,
+                fontsize=11,
+            )
+            text_y -= (y_size) * 0.1
+            ax[c].text(text_x, text_y,
+                f"ρ=${rho}$",
+                horizontalalignment='left',
+                verticalalignment='top',
+                color=rho_c,
+                fontsize=11,
+            )
+            text_y -= (y_size) * 0.1
+            ax[c].text(text_x, text_y,
+                f"n={n}",
+                horizontalalignment='left',
+                verticalalignment='top',
+                color="black",
+                fontsize=11,
+            )
         ax[c].set_xlim(xlim[0], xlim[1])
         ax[c].set_ylim(ylim[0], ylim[1])
         ax[c].plot(
@@ -280,6 +288,7 @@ def ag_cell_scatterplot(
             zorder=1
         )
         ax[c].tick_params(axis='both', labelsize=11.5)
+    print_cell_rvalues(rvals, rhovals, label=f"AlphaGenome {scale_name} {effect_name}")
     return
 
 
@@ -416,6 +425,7 @@ if __name__ == "__main__":
         fontsize=fontsize,
         fig_width=fig_width,
         fig_height=fig_height,
+        curie_to_biosample=curie_to_biosample,
     )
     figure.save("alphagenome_cell_dlogit")
 
@@ -444,6 +454,7 @@ if __name__ == "__main__":
         fontsize=fontsize,
         fig_width=fig_width,
         fig_height=fig_height,
+        curie_to_biosample=curie_to_biosample,
     )
     figure.save("alphagenome_cell_logit")
 
@@ -483,6 +494,7 @@ if __name__ == "__main__":
         fontsize=fontsize,
         fig_width=fig_width,
         fig_height=fig_height,
+        curie_to_biosample=curie_to_biosample,
     )
 
     figure.save("alphagenome_variant_cell_dlogit")
@@ -497,6 +509,7 @@ if __name__ == "__main__":
         fontsize=fontsize,
         fig_width=fig_width,
         fig_height=fig_height,
+        curie_to_biosample=curie_to_biosample,
     )
     figure.save("alphagenome_cell_dpsi")
 
@@ -510,6 +523,7 @@ if __name__ == "__main__":
         fontsize=fontsize,
         fig_width=fig_width,
         fig_height=fig_height,
+        curie_to_biosample=curie_to_biosample,
     )
     figure.save("alphagenome_variant_cell_dpsi")
     

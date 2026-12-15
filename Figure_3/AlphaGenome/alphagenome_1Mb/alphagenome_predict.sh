@@ -15,8 +15,8 @@ bash_scripts="."
 parallel_split=$1
 
 ### Define config file and conda environment
-config_file="$bash_scripts/alphagenome_predict_config.sh"
-conda_env="tf_2.17_cuda_12.3"
+config_file="$bash_scripts/alphagenome_predict_config_1Mb_2.sh"
+conda_env="alphagenome"
 ###
 
 source ~/.bashrc

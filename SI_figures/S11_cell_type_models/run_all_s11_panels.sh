@@ -3,8 +3,8 @@
 #SBATCH --cpus-per-task=1
 #SBATCH --time=72:00:00
 #SBATCH --mem=40G
-#SBATCH --error=bash_outputs/run_all_panels.sh.%J.err
-#SBATCH --output=bash_outputs/run_all_panels.sh.%J.out
+#SBATCH --error=bash_outputs/run_all_s11_panels.sh.%J.err
+#SBATCH --output=bash_outputs/run_all_s11_panels.sh.%J.out
 #SBATCH -p yu
 #SBATCH --gres=gpu:1
 
@@ -30,7 +30,7 @@ ensure_csv() {
     fi
 
     if [[ -f "${csv}.gz" ]]; then
-        gzip -d "${csv}.gz"
+        gzip -dk "${csv}.gz"
         return $?
     fi
 

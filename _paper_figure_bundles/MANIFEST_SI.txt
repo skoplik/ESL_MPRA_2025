@@ -48,11 +48,11 @@ Figure_S9 D: Representative sequence / motif selection -> SCHEMATIC
 Figure_S9 E: NSSM COLQ exon 5 -> Figure_4/outputs/nssm_MAY/ALL/COLQ_exon_5_chr3:15478977-15479003:-_ALL_delta_logit.pdf
 Figure_S9 F: RT-PCR gels, COLQ motif disruption -> GEL
 Figure_S9 G: HPA expression SRSF3/SRSF9/HNRNPH2 -> EXTERNAL
-Figure_S10 A: Baseline MMSplice scttaerplots on test set -> SI_figures/S10_model_improvements/panelAB/MMSplice/general_bench_baseline_mmsplice_mmsplice_test_set.pdf | SI_figures/S10_model_improvements/panelAB/MMSplice/general_bench_baseline_mmsplice_mmsplice_test_0_or_1_filter.pdf
-Figure_S10 B: AlphaGenome variant effecr prediction on test sets -> SI_figures/S10_model_improvements/panelAB/AlphaGenome/general_bench_alphagenome_16kb_mmsplice_test_set.pdf | SI_figures/S10_model_improvements/panelAB/AlphaGenome/general_bench_alphagenome_16kb_mmsplice_test_0_or_1_filter.pdf
+Figure_S10 A: Baseline MMSplice scatterplots on test set -> SI_figures/S10_model_improvements/panelAB/MMSplice/general_bench_baseline_mmsplice_mmsplice_test_set.pdf | SI_figures/S10_model_improvements/panelAB/MMSplice/general_bench_baseline_mmsplice_mmsplice_test_0_or_1_filter.pdf
+Figure_S10 B: AlphaGenome variant effect prediction on test sets -> SI_figures/S10_model_improvements/panelAB/AlphaGenome/general_bench_alphagenome_16kb_mmsplice_test_set.pdf | SI_figures/S10_model_improvements/panelAB/AlphaGenome/general_bench_alphagenome_16kb_mmsplice_test_0_or_1_filter.pdf
 Figure_S10 C: Recall per ∆logit(PSI) bin -> SI_figures/S10_model_improvements/panelCDEFG/density_threshold_binned/proportion_per_logit_range_double_threshold_binned_02.pdf
 Figure_S10 D: Exon families in val and test with lower MSE barplot (threshold=0.2) -> SI_figures/S10_model_improvements/panelCDEFG/stacked_barplots/mmsplice_mse_improved_exons_bar_02_val_test.pdf
-Figure_S10 E: Exon families in val and test with lower MSE barplot (threshold=0.2) -> SI_figures/S10_model_improvements/panelCDEFG/stacked_barplots/mmsplice_mse_improved_exons_bar_1_val_test.pdf
+Figure_S10 E: Exon families in val and test with lower MSE barplot (threshold=1.0) -> SI_figures/S10_model_improvements/panelCDEFG/stacked_barplots/mmsplice_mse_improved_exons_bar_1_val_test.pdf
 Figure_S10 F: NSSM for SHOX2 exon 2 -> SI_figures/S10_model_improvements/panelCDEFG/SSMs/plots/SHOX2_exon_2.tif
 Figure_S10 G: NSSM for SCN5A exon 24 -> SI_figures/S10_model_improvements/panelCDEFG/SSMs/plots/SCN5A_exon_24.tif
 Figure_S11 A: AlphaGenome cell type-aware variant effect predictions -> SI_figures/S11_cell_type_models/panelAC/alphagenome_variant_cell_dlogit.tif

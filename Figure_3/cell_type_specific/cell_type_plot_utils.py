@@ -117,6 +117,7 @@ def scatter_ax(
         xlabel="",
         ylabel="",
         fontsize=11,
+        incl_text=True,
     ):
     valid = np.isfinite(x) & np.isfinite(y)
     x, y = x[valid], y[valid]
@@ -142,17 +143,48 @@ def scatter_ax(
         ax.set_ylabel(ylabel, fontsize=fontsize)
     ax.set_title(label, fontsize=fontsize, pad=4)
     ax.tick_params(axis='both', labelsize=11.5)
-    r, r_colors = pearson_str(x, y)
+    r, r_colors, rval, rhoval = pearson_str(x, y)
     r_labels = r.split("\n")
     y_pos = 0.95
-    for i, text in enumerate(r_labels): 
-        ax.text(0.05, y_pos, text,
-            transform=ax.transAxes,
-            va="top",
-            ha="left",
-            fontsize=11,
-            color=r_colors[i])
-        y_pos -= 0.1
+    if incl_text:
+        for i, text in enumerate(r_labels): 
+            ax.text(0.05, y_pos, text,
+                transform=ax.transAxes,
+                va="top",
+                ha="left",
+                fontsize=11,
+                color=r_colors[i])
+            y_pos -= 0.1
+    return rval, rhoval
+
+
+def print_cell_rvalues(
+        r_values,
+        rho_values,
+        label="RVALUES",
+        subset=None,
+    ):
+    if subset is None:
+        subset = set([
+            "HeLa",
+            "K562",
+            "MCF7",   
+        ])
+    subset_string = " ".join([i for i in subset])
+    subset_string = f"({subset_string})"
+    subset_sum = {"r" : 0, "rho" : 0}
+    print(label)
+    for i in range(len(r_values)):
+        print(f"{cell_types[i]}:  r={r_values[i]}, rho={rho_values[i]}")
+        if cell_types[i] in subset:
+            subset_sum["r"] += r_values[i] 
+            subset_sum["rho"] += rho_values[i] 
+    print("mean r:", np.mean(r_values)) 
+    if len(subset) < 5:
+        print(f"mean r {subset_string}:", subset_sum["r"] / len(subset))
+    print("mean rho:", np.mean(r_values)) 
+    if len(subset) < 5:
+        print(f"mean rho {subset_string}:", subset_sum["rho"] / len(subset))
     return
 
 
@@ -205,7 +237,7 @@ def pearson_str(x, y):
     r_colors[0] = "black" if r >= 0 else "tab:red"
     r_colors[1] = "black" if rho >= 0 else "tab:red"
     r_colors[2] = "black"
-    return f"r=${r:.2f}$\nρ=${rho:.2f}$\nn={n}", r_colors
+    return f"r=${r:.2f}$\nρ=${rho:.2f}$\nn={n}", r_colors, r, rho
 
 
 def get_cell_col(df, key, cell, cell2):

@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
-
+cell_types = ["HEK293", "HeLa", "K562", "MCF7", "HMC3"]
+cell_types2 = ["HEK", "HeLa", "K562", "MCF7", "HMC3"]
 
 def top_two_non_nan(row):
     max1, max2 = -1, -1

@@ -10,10 +10,35 @@ logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(levelname)s - %(message)s'
 )
+S3 = os.path.dirname(__file__)
+SI_figures = os.path.dirname(S3)
+ESL = os.path.dirname(SI_figures)
+project = os.path.join(
+    ESL,
+    "Figure_3",
+    "model_retraining",
+    "P000--Exon_Skipping_Library",
+)
 
+if ESL not in sys.path:
+    sys.path.append(ESL)
 
-cell_types = ["HEK293", "HeLa", "K562", "MCF7", "HMC3"]
-cell_types2 = [i.replace("293", "") for i in cell_types]
+if project not in sys.path:
+    sys.path.append(project)
+
+try:
+    from Figure_3.cell_type_specific.cell_type_plot_utils import comma_separate
+    from Figure_3.file_utils import read_float
+except ModuleNotFoundError as e:
+    print(sys.path)
+    raise e
+
+try:
+    from src.esl import cell_types, cell_types2, clip
+    from mtsplice_retraining.model_evaluation.r2_calc import calc_r_with_nan
+except ModuleNotFoundError as e:
+    print(sys.path)
+    raise e
 
 psi_class = {
     "0-0.2\n(near-excluded)" : (0, 0.2),
@@ -47,47 +72,6 @@ COLOR = {
     "Baseline":  "#7d51f9",  # bright purple (lum≈0.45)
     "Retrained": "#377EB8",  # blue (fixed)
 }
-
-
-def clip(x, clip_threshold=0.01):
-    return np.clip(x, clip_threshold, 1 - clip_threshold)
-
-
-def read_float(s, default=None):
-    if s is None:
-        return default
-    elif isinstance(s, bool):
-        raise TypeError(f"read_float: bool '{s}' is not a valid float")
-    elif isinstance(s, int):
-        return s
-    elif isinstance(s, float):
-        return s
-    elif isinstance(s, str):
-        if not s and default is not None:
-            return default
-        elif not s:
-            raise ValueError(
-                f"read_float: empty string argument with no default"
-            )
-        return float(s)
-    else:
-        t = type(s)
-        raise TypeError(
-            f"read_float: expected int, float, or None; got {t}"
-        )
-
-
-def comma_separate(num):
-    num_str = str(num)
-    comma_str = []
-    n = 1
-    for i in range(len(num_str) -1, 0, -1):
-        comma_str.append(num_str[i])
-        if i != len(num_str) - 1 and n % 3 == 0:
-            comma_str.append(",")
-        n += 1
-    comma_str.append(num_str[0])
-    return "".join(comma_str[::-1])
 
 
 def make_float_labels(ax):
@@ -139,51 +123,6 @@ def add_deltas(
             fontweight="bold",
         )
     return
-
-
-def calc_r_with_nan(x, y, model=None, stat="pearson"):
-    """
-    since we are using the MMSplice data, 
-    there shouldnt be any NaNs. However,
-    check for those just in case
-    """
-    if model is None:
-        predictions = x
-    else:
-        predictions = model.predict(x)
-    if len(predictions.shape) == 1:
-        predictions = np.reshape(predictions, (predictions.shape[0], 1))
-    if isinstance(y, pd.core.series.Series):
-        y = y.to_numpy()
-    if isinstance(x, pd.core.series.Series):
-        x = x.to_numpy()
-    if isinstance(y, list):
-        y = np.array(y).reshape(len(y), 1)
-    if len(y.shape) == 1:
-        y = np.reshape(y, (y.shape[0], 1))
-    if isinstance(x, list):
-        x = np.array(x).reshape(len(x), 1)
-    if len(x.shape) == 1:
-        x = np.reshape(x, (x.shape[0], 1))
-    scores = []
-    for i in range(y.shape[1]):
-        finite = np.logical_and(
-            np.isfinite(y[:,i]),
-            np.isfinite(x[:,i])
-        )
-        x_r = x[:,i][finite]
-        y_r = y[:,i][finite]
-        if stat.lower() == "pearson":
-            r_value = stats.linregress(x_r, y_r).rvalue
-        elif stat.lower() == "spearman":
-            r_value = stats.spearmanr(x_r, y_r).statistic
-        else:
-            raise ValueError(
-                f"Expected stat to be 'pearson' "
-                f"or 'spearman' but got '{stat}'"
-            )
-        scores.append(r_value)
-    return np.stack(scores)
 
 
 def mse(x, y):

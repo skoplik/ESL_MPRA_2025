@@ -46,7 +46,7 @@ if __name__ == "__main__":
     except ModuleNotFoundError:
         # search parent directories for project name
         project_name = "P000--Exon_Skipping_Library"
-        node = os.getcwd()
+        node = os.path.dirname(__file__)
         for i in range(5): # max depth
             tree, node = os.path.split(node)
             if node == project_name:
@@ -57,7 +57,7 @@ if __name__ == "__main__":
         if node != project_name:
             # couldn't find project folder 
             raise ModuleNotFoundError(
-                f"Could not find project directory {PROJECT_NAME}"
+                f"Could not find project directory {PROJECT_ROOT}"
             )
         if PROJECT_ROOT not in sys.path:
             sys.path.append(PROJECT_ROOT)
@@ -144,6 +144,7 @@ if __name__ == "__main__":
         "conversion_method=",
         "parallel_split=",
         "missing_value_fill=",
+        "n_gpus=",
         "help",
         "debug",
     ])
@@ -184,6 +185,7 @@ if __name__ == "__main__":
         print(opts, flush=True)
         debug = False
         alphagenome_path = opts["--alphagenome_path"]
+        alphagenome_path = os.path.abspath(alphagenome_path)
         all_samples_path = opts["--all_samples_path"]
         output_tsv = opts["--output_tsv"]
         inference_method = opts.get("--inference_method", "default")
@@ -199,6 +201,11 @@ if __name__ == "__main__":
             parallel_split = None
         else:
             parallel_split = int(parallel_split)
+        n_gpus = opts.get("--n_gpus", "")
+        if not n_gpus:
+            n_gpus = 4
+        else:
+            n_gpus = int(n_gpus)
     opts.check_inputs()
 
 
@@ -225,8 +232,7 @@ import orbax.checkpoint as ocp
 from alphagenome.models import dna_client
 
 
-N_CARDS = 4
-def split_df_parallel(df, parallel_split, n_workers = N_CARDS):
+def split_df_parallel(df, parallel_split, n_workers=4):
     """
     Split dataframe into four to process in parallel.
     """
