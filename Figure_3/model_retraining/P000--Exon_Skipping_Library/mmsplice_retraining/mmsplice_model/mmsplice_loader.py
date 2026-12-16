@@ -5,7 +5,10 @@ https://stackoverflow.com/questions/58678836/notimplementederror-layers-with-arg
 """
 from tensorflow.keras.layers import Layer
 import tensorflow.keras.backend as K
-from .layers import normalize_data_format  # soft linked to MMSplice's layers.py
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+from layers import normalize_data_format  # soft linked to MMSplice's layers.py
 
 
 class GlobalAveragePooling1D_Mask0(Layer):
@@ -52,7 +55,7 @@ Rebuild MMSplice in tensorflow2 framework (i.e. no numpy for top layer and alt+r
 from tensorflow.keras.models import load_model
 from tensorflow.keras.layers import concatenate, Subtract, Dense, Layer
 from tensorflow.keras import Model, Input
-from .layers import ConvDNA  # soft linked to MMSplice's layers.py
+from layers import ConvDNA  # soft linked to MMSplice's layers.py
 
 
 def convert_tf_bool_float(x, suffix=None):
