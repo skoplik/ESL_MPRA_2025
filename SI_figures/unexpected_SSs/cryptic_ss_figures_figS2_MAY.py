@@ -420,8 +420,27 @@ ax_sd_tr = fig3.add_subplot(gs_sd[1], sharex=ax_sd)
 # ── SA panel: cryptic 3'SS positions ──────────────────────────────────────────
 cryptic = cpos_df[cpos_df["is_cryptic"].astype(bool)]
 
-sa_vals = cryptic["dist_from_SA"].dropna()
-sa_wts  = cryptic.loc[sa_vals.index, "Count_pooled"].fillna(1)
+# A cryptic junction is usually novel at only one end; its other end is one of the
+# construct's canonical sites. Plot an end only when that end is itself novel, so the
+# canonical partner ends of one-sided cryptic junctions are not counted as cryptic sites.
+#   acceptors (3' ends): canonical = exon 3'SS, downstream (Citrine exon 2) 3'SS
+#   donors    (5' ends): canonical = upstream (SMN2 intron 6) 5'SS, exon 5'SS
+def _is_canon(vals, *cols):
+    m = pd.Series(False, index=vals.index)
+    for c in cols:
+        m |= vals.eq(cryptic[c])
+    return m
+sa_novel = ~_is_canon(cryptic["SJ_3"], "exon_3ss", "downstream_3ss")
+sd_novel = ~_is_canon(cryptic["SJ_5"], "upstream_5ss", "exon_5ss")
+print(f"  cryptic junction rows: {len(cryptic):,}; novel 3' end: {int(sa_novel.sum()):,} "
+      f"({cryptic.loc[sa_novel, 'Count_pooled'].sum():,.0f} of {cryptic['Count_pooled'].sum():,.0f} reads); "
+      f"novel 5' end: {int(sd_novel.sum()):,} ({cryptic.loc[sd_novel, 'Count_pooled'].sum():,.0f} reads); "
+      f"novel at both ends: {int((sa_novel & sd_novel).sum()):,}")
+cryptic_sa = cryptic[sa_novel]
+cryptic_sd = cryptic[sd_novel]
+
+sa_vals = cryptic_sa["dist_from_SA"].dropna()
+sa_wts  = cryptic_sa.loc[sa_vals.index, "Count_pooled"].fillna(1)
 sa_mask = (sa_vals >= SA_MIN) & (sa_vals <= SA_MAX)
 counts_sa, edges_sa = np.histogram(sa_vals[sa_mask], bins=140,
                                     weights=sa_wts[sa_mask],
@@ -453,8 +472,8 @@ draw_track(ax_sa_tr, REGIONS_SA, SA_MIN, SA_MAX,
            xlabel="Distance from canonical SA (nt)")
 
 # ── SD panel: cryptic 5'SS positions ──────────────────────────────────────────
-sd_vals = cryptic["dist_from_SD"].dropna()
-sd_wts  = cryptic.loc[sd_vals.index, "Count_pooled"].fillna(1)
+sd_vals = cryptic_sd["dist_from_SD"].dropna()
+sd_wts  = cryptic_sd.loc[sd_vals.index, "Count_pooled"].fillna(1)
 sd_mask = (sd_vals >= SD_MIN) & (sd_vals <= SD_MAX)
 counts_sd, edges_sd = np.histogram(sd_vals[sd_mask], bins=102,
                                     weights=sd_wts[sd_mask],
