@@ -407,8 +407,8 @@ def shade_regions(ax, regions, x_min, x_max):
 
 
 # ── Build figure with nested GridSpec ─────────────────────────────────────────
-fig3 = plt.figure(figsize=(14, 12))
-outer_gs = fig3.add_gridspec(2, 1, height_ratios=[1, 1], hspace=0.38)
+fig3 = plt.figure(figsize=(24, 6.5))
+outer_gs = fig3.add_gridspec(1, 2, width_ratios=[1, 1], wspace=0.16)
 gs_sa    = outer_gs[0].subgridspec(2, 1, height_ratios=[5, 0.55], hspace=0.0)
 gs_sd    = outer_gs[1].subgridspec(2, 1, height_ratios=[5, 0.55], hspace=0.0)
 
@@ -447,7 +447,7 @@ counts_sa, edges_sa = np.histogram(sa_vals[sa_mask], bins=140,
                                     range=(SA_MIN, SA_MAX))
 centers_sa = (edges_sa[:-1] + edges_sa[1:]) / 2
 ax_sa.bar(centers_sa, counts_sa, width=np.diff(edges_sa),
-          color="#0000FF", edgecolor="none", alpha=0.75, zorder=3,
+          color="#1F5FE0", edgecolor="none", alpha=0.85, zorder=3,
           label="Cryptic 3′SS")
 shade_regions(ax_sa, REGIONS_SA, SA_MIN, SA_MAX)
 
@@ -480,7 +480,7 @@ counts_sd, edges_sd = np.histogram(sd_vals[sd_mask], bins=102,
                                     range=(SD_MIN, SD_MAX))
 centers_sd = (edges_sd[:-1] + edges_sd[1:]) / 2
 ax_sd.bar(centers_sd, counts_sd, width=np.diff(edges_sd),
-          color="#0000FF", edgecolor="none", alpha=0.75, zorder=3,
+          color="#1F5FE0", edgecolor="none", alpha=0.85, zorder=3,
           label="Cryptic 5′SS")
 shade_regions(ax_sd, REGIONS_SD, SD_MIN, SD_MAX)
 
@@ -503,8 +503,6 @@ ax_sd.tick_params(axis="x", bottom=False)
 draw_track(ax_sd_tr, REGIONS_SD, SD_MIN, SD_MAX,
            xlabel="Distance from canonical SD (nt)")
 
-fig3.suptitle("Cryptic splice site positions relative to canonical splice sites",
-              fontsize=19)
 # --- ensure fig3 fonts are plenty big (only this figure) ---
 for _ax in (ax_sa, ax_sd):
     _ax.title.set_fontsize(18)
