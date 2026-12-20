@@ -54,6 +54,8 @@ check_mv "$directory/Figure_3/HAL/hal_predictions.tar.gz" \
     "$ESL/Figure_3/HAL"
 check_mv "$directory/Figure_3/model_retraining/data_splits.tar.gz" \
     "$ESL/Figure_3/model_retraining"
+check_mv "$directory/Figure_3/filters.tar.gz" \
+    "$ESL/Figure_3"
 check_mv "$directory/Data_Pre-Processing/05_23_2026_st_corrected.csv.gz" \
     "$ESL/Data_Pre-Processing"
 check_mv "$directory/Data_Pre-Processing/supertable_ClinVar_matched_in_supertable.tsv.gz" \

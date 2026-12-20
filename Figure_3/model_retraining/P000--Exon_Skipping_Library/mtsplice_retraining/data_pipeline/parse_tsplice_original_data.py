@@ -9,7 +9,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
 from mtsplice_retraining.data_pipeline.get_genomic_sequences import chrom_pos
 from mtsplice_retraining.data_pipeline.data_split_one_hot_tsplice import encodeDNA, process_sequences_mt
-from src.esl import (]
+from src.esl import (
     SMN2_INTRON6 as SMN2_intron6,
     SMN2_INTRON7 as SMN2_intron7,
     cell_types,

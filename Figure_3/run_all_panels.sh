@@ -102,7 +102,7 @@ python3 "$manifest_script" \
 --figure_paths="SCHEMATIC-no-plot"
 
 cd $figure_3/panelDE
-source figure3_retrained_config.sh
+source figure_3_retrained_config.sh
 script="$figure_3/model_comparison/remake_retraining_plots.py"
 python3 $script \
 --predictions_path=$predictions_path \

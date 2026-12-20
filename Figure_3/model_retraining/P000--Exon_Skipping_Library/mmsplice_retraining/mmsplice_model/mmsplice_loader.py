@@ -9,6 +9,8 @@ import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 from layers import normalize_data_format  # soft linked to MMSplice's layers.py
+import tensorflow as tf
+import numpy as np
 
 
 class GlobalAveragePooling1D_Mask0(Layer):
