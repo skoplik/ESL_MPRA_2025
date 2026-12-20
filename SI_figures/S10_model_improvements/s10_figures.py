@@ -751,7 +751,12 @@ def get_thresholds(min_, max_, bin_):
     return double_thresholds, db_threshold_keys
     
 
-def generate_density(double_thresholds, threshold_func=two_threshold_predictions, errf=mse):
+def generate_density(
+        double_thresholds,
+        threshold_func=two_threshold_predictions,
+        errf=mse,
+        bin_=0.5,
+    ):
     smn = {"bl" : [], "rt" : []}
     totals = []
     area_bl = 0
@@ -764,8 +769,8 @@ def generate_density(double_thresholds, threshold_func=two_threshold_predictions
             total = 1
         smn["bl"].append(outcomes.loc["Baseline MMSplice", "Total correct"] / total)
         smn["rt"].append(outcomes.loc["Retrained MMSplice", "Total correct"] / total)
-        area_bl += integral(smn["bl"])
-        area_rt += integral(smn["rt"])
+        area_bl += integral(smn["bl"], w=bin_)
+        area_rt += integral(smn["rt"], w=bin_)
     return smn, {"bl": area_bl, "rt": area_rt}, totals
 
 
@@ -794,7 +799,12 @@ def density_threshold_plot(
         ax.set_xlabel(xlabel)
 
     double_thresholds, db_threshold_keys = get_thresholds(min_, max_, bin_)
-    smn, area, _ = generate_density(double_thresholds, threshold_func=threshold_func, errf=errf)
+    smn, area, _ = generate_density(
+        double_thresholds,
+        threshold_func=threshold_func,
+        errf=errf,
+        bin_=bin_
+    )
     area_bl = area["bl"]
     area_rt = area["rt"]
     plot_l, plot_r = get_plot_bounds(smn)
@@ -1559,8 +1569,8 @@ if __name__ == "__main__":
             total = 1
         smn["bl"].append(outcomes.loc["Baseline MMSplice", "Total correct"] / total)
         smn["rt"].append(outcomes.loc["Retrained MMSplice", "Total correct"] / total)
-        area_bl += integral(smn["bl"])
-        area_rt += integral(smn["rt"])
+        area_bl += integral(smn["bl"], w=bin_)
+        area_rt += integral(smn["rt"], w=bin_)
 
     plot_l, plot_r = get_plot_bounds(smn)
     smn["bl"] = smn["bl"][plot_l:plot_r+1]
@@ -1590,7 +1600,7 @@ if __name__ == "__main__":
     bins = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
     for bin_ in bins:
         db, _ = get_thresholds(-11.5, 11.5, bin_)
-        smn, area, totals = generate_density(db)
+        smn, area, totals = generate_density(db, bin_=bin_)
         total_correct_bl = np.sum(np.array(smn["bl"] * np.array(totals)))
         total_correct_rt = np.sum(np.array(smn["rt"] * np.array(totals)))
         float_print(
@@ -1612,7 +1622,7 @@ if __name__ == "__main__":
 
     for bin_ in bins:
         db, _ = get_thresholds(-11.5, 11.5, bin_)
-        smn, area, totals = generate_density(db)
+        smn, area, totals = generate_density(db, bin_=bin_)
         total_correct_bl = np.sum(np.array(smn["bl"] * np.array(totals)))
         total_correct_rt = np.sum(np.array(smn["rt"] * np.array(totals)))
         bin_analysis_df["Bin size"].append(bin_)

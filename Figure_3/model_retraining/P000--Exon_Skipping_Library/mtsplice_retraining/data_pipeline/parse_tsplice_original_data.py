@@ -327,8 +327,8 @@ def get_final_tsplice_data(data, data_indexes, context):
                 raise ValueError(f"Wrong size, {chromosome_id}, {processed_sample_id}")
             previous_size = len(seqL_one_hot)
             if len(seqL_one_hot) != len(seqR_one_hot):
-                breakpoint()
-                " mismatch L and R shapes "
+                raise ValueError("Mismatch L and R shapes!")
+                
             sequence = sample[data_indexes["full_sequence"]]
             bounds_start = sample[data_indexes["bounds_start"]]
             bounds_end = sample[data_indexes["bounds_end"]]
@@ -352,7 +352,6 @@ def get_final_tsplice_data(data, data_indexes, context):
                                                   context = context) 
             except AssertionError as e:
                 print(f"assertion error at sequence {chromosome_id, processed_sample_id}")
-                breakpoint()
                 raise e
             
             try:
@@ -380,8 +379,8 @@ def get_final_tsplice_data(data, data_indexes, context):
                 seqL_one_hot.append(encodeDNA(seqL))
                 seqR_one_hot.append(encodeDNA(seqR))
                 if len(seqL_one_hot) != len(seqR_one_hot):
-                    breakpoint()
-                    " mismatch L and R shapes "
+                    raise ValueError("mismatch L and R shapes!")
+                    
 
             # could add more identifiers, but it should still be possible
             # to recover any information as necessary
@@ -467,8 +466,6 @@ def cell_delta_logit(cell_type_data, clip_threshold=0.01):
     dlogit(psi)_i = logit(cell_i_psi) - logit(mean(cell_i_psi))
     """
     if np.max(cell_type_data) > 1.0:
-        "CHECK PSI"
-        breakpoint()
         cell_type_data /= 100
     clipped_psi = clip(cell_type_data, clip_threshold=clip_threshold)
     cell_type_mean = np.nanmean(clipped_psi, axis=1).reshape((clipped_psi.shape[0],1))
@@ -509,8 +506,7 @@ if __name__ == "__main__":
                 break
     chrom_names = sort_chrom_names(chrom_names)
 
-    breakpoint()
-    " reading from genome "
+    print("reading from genome")
     data = chrom_pos(genome_data_path, chrom_names)   
     # (sequence, bounds start, bounds end, exon start, exon end, gene ids) 
     # validate sequence reading from genome was correct
@@ -540,16 +536,14 @@ if __name__ == "__main__":
         y_psi = y_psi.to_numpy()
 
 
-    breakpoint()
-    " check y_psi "
 
+    print("Got PSI values")
     seq_L_concat = np.stack(seq_L, axis = 0) # is currently a list, so change into numpy array
     seq_R_concat = np.stack(seq_R, axis = 0)
 
     # get the indexes to split seqL, seqR, psi
     train_split_ids, val_split_ids, test_split_ids = data_split_ascot_tsplice(metadata, psi_df)
-    breakpoint()
-    " testing split execution "
+    print("Split execution")
 
     train, val, test = execute_split(train_split_ids, val_split_ids, test_split_ids, seq_L_concat, seq_R_concat, y_psi) 
 
@@ -613,8 +607,7 @@ if __name__ == "__main__":
     print(f"number of samples in val: {size_val} ({percentage_val}%)")
     print(f"number of samples in test: {size_test} ({percentage_test}%)")
 
-    breakpoint()
-    " will now save data "
+    print("saving data")
 
     ### Save the final splits and metadata
     tsplice_metadata_to_csv(metadata_train,  os.path.join(out_directory, "metadata_train.csv"))
