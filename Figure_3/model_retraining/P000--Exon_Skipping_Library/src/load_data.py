@@ -20,12 +20,12 @@ if __name__ == "__main__":
         node = os.path.dirname(__file__)
         for i in range(5): # max depth
             tree, node = os.path.split(node)
-            if node == PROJECT_NAME:
+            if node == project_name:
                 break 
             else:
                 node = tree
         PROJECT_ROOT = os.path.join(tree, node)
-        if node != PROJECT_NAME:
+        if node != project_name:
             # couldn't find project folder 
             raise ModuleNotFoundError(f"Could not find project directory ({PROJECT_ROOT}).")
         if PROJECT_ROOT not in sys.path:
