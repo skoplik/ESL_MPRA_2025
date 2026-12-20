@@ -182,7 +182,7 @@ def print_cell_rvalues(
     print("mean r:", np.mean(r_values)) 
     if len(subset) < 5:
         print(f"mean r {subset_string}:", subset_sum["r"] / len(subset))
-    print("mean rho:", np.mean(r_values)) 
+    print("mean rho:", np.mean(rho_values)) 
     if len(subset) < 5:
         print(f"mean rho {subset_string}:", subset_sum["rho"] / len(subset))
     return
