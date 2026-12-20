@@ -1,11 +1,3 @@
-# Figure_6 B-E updated 2026-10-14: now point at figure6_elements_MAY_full/, produced by
-# Figure_6/Effect_size/03_figure_elements.py on the full May data. The previous
-# targets (effect_size_sep2026/, fig6_*_panels.pdf) came from August 2025 effect
-# sizes and fig6_*_panels.pdf had no generator in the repo at all.
-# MANIFEST - MAIN figures only. The Figure_S* entries were removed 20260918:
-# they duplicated MANIFEST_SI.txt with stale paths (April MMSplice plots and the
-# renamed outputs_nature dir). MANIFEST_SI.txt is authoritative for all SI figures.
-# MANIFEST - updated 2026-09-16: Figure_3 panels rebuilt from plots_MAY_v2 (model re-run)
 COMPASS paper figure panel bundles - MANIFEST
 Generated into /ESL/ESL_MPRA/_paper_figure_bundles/
 Format: <Figure> <panel>: <legend desc> -> <file(s) | SCHEMATIC-no-plot | NOT FOUND>
