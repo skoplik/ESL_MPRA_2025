@@ -9,7 +9,8 @@
 #SBATCH --gres=gpu:1
 
 
-url="https://zenodo.org/records/25305266/files/skoplik-ESL_MPRA_2025-ffcb00a.zip?download=1"
+record="25469937"
+url="https://zenodo.org/records/$record/files/skoplik-ESL_MPRA_2025-ffcb00a.zip?download=1"
 archive="skoplik-ESL_MPRA_2025-ffcb00a.zip"
 directory="skoplik-ESL_MPRA_2025-ffcb00a"
 if [[ ! -f "$archive" ]]; then
@@ -87,5 +88,15 @@ extract "$ESL/Figure_3/Pangolin/pangolin_predictions.tar.gz"
 extract "$ESL/Figure_3/HAL/hal_predictions.tar.gz"
 extract "$ESL/Figure_3/model_retraining/data_splits.tar.gz"
 extract "$ESL/Figure_3/filters.tar.gz"
+
+# Added in v2.0.3: the remaining script inputs, stored at their repo paths.
+# ADDITIONAL_DATA_MANIFEST_v2.0.3.tsv inside the tarball lists each file with its md5.
+extra="ESL_MPRA_2025_additional_data_v2.0.3.tar.gz"
+if [[ ! -f "$extra" ]]; then
+    wget "https://zenodo.org/records/$record/files/$extra?download=1" -O "$extra"
+else
+    echo "$extra already exists."
+fi
+tar -xzf "$extra" -C "$ESL"
 
 echo "DONE"
