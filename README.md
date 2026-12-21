@@ -63,3 +63,7 @@ An older version (same sequence content but fewer metadata annotations) is also 
 
 - **SI_figures/**  
   Code to reproduce all analyses and plots from the Supplementary Information.
+
+## Acknowledgments
+
+AI tools were used to help write and revise parts of the analysis code.
