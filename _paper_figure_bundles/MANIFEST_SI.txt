@@ -20,7 +20,7 @@ Figure_S4 B: Gel image with PSIs -> GEL
 Figure_S4 C: MFASS vs COMPASS -> SI_figures/MFASS_overlap/outputs/S4C_MAY/mfass_vs_compass_MAY.pdf
 Figure_S4 D: 13-plasmid mini-library -> GEL
 Figure_S4 E: ExAC dPSI vs allele frequency -> SI_figures/Exac_AF/outputs/06_10_25_exac_af_dpsi.pdf
-Figure_S4 F: GTEx pan-tissue PSI -> /ESL/Analysis/Native/output_GTEx_v11_WT_comparison_mincov20_MAY/Fig_WT_vs_GTEx_v11_panTissue_PSI.pdf
+Figure_S4 F: GTEx pan-tissue PSI -> SI_figures/GTEx_comparison/output_GTEx_v11_WT_comparison_mincov20_MAY/Fig_WT_vs_GTEx_v11_panTissue_PSI.pdf
 
 Figure_S5 A: ROC for SDV classification -> SI_figures/SDV_sensitivity/outputs/figC_roc.pdf
 Figure_S5 B: Empirical FDR vs |dlogit| -> SI_figures/SDV_sensitivity/outputs/figA_fdr_curve.pdf

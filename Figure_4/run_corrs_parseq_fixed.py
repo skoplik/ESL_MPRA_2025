@@ -7,6 +7,7 @@
 # Fix: (1) correct ClinVar join on Reference==mut_ref against the CURRENT (May-repro)
 # supertable, which populates real classes (VUS / Conflicting); (2) make the plotter
 # robust so any uncategorized point is still drawn (default grey), never silently dropped.
+import os
 import matplotlib as mpl
 mpl.rcParams['pdf.fonttype'] = 42
 mpl.rcParams['ps.fonttype'] = 42
@@ -16,7 +17,7 @@ from scipy import stats
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
 
-parse_seq_path = "/ESL/ESL_MPRA/Figure_4/41467_2024_52474_MOESM7_ESM.csv"
+parse_seq_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "41467_2024_52474_MOESM7_ESM.csv")
 supertable_path = "/ESL/ESL_MPRA/Data_Pre-Processing/Post-process_STAR_PSIs/output/1e-2_ALL_WTS_VARS_NO_DELTAS.csv.gz"
 clinvar_path = "/ESL/ESL_MPRA/Figure_4/inputs/supertable_ClinVar_matched_in_supertable.txt"
 output_dir = "/ESL/ESL_MPRA/Figure_4/outputs/fig_parse_seq_fixed"

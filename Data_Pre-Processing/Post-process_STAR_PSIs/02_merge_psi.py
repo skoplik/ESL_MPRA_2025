@@ -19,7 +19,7 @@ def build_fullseqs_df(supertable):
     # in compute_pooled_stats groups by the new event_id, which puts each
     # transcript-annotation family into its own group.
     full_seqs = pd.DataFrame({
-        'Reference': np.arange(1, len(supertable)+1),
+        'Reference': supertable['Reference'].astype(int) + 1,
         'event_id': supertable['event_id'],
         'event_id_161': supertable['event_id_161'] if 'event_id_161' in supertable.columns else supertable['event_id'],
         'gene_exon': supertable['gene_exon'],
