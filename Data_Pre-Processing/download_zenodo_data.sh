@@ -9,7 +9,14 @@
 #SBATCH --gres=gpu:1
 
 
-record="25469937"
+# Always use the newest published version of the Zenodo record
+# (concept record 24405976). The API redirects "latest" to its record number.
+record=$(curl -sSL -o /dev/null -w '%{url_effective}' "https://zenodo.org/api/records/24405976/versions/latest" | sed 's|.*/||')
+if [[ ! "$record" =~ ^[0-9]+$ ]]; then
+    echo "Could not look up the latest Zenodo record (got: $record)" >&2
+    exit 1
+fi
+echo "Using Zenodo record $record"
 url="https://zenodo.org/records/$record/files/skoplik-ESL_MPRA_2025-ffcb00a.zip?download=1"
 archive="skoplik-ESL_MPRA_2025-ffcb00a.zip"
 directory="skoplik-ESL_MPRA_2025-ffcb00a"
