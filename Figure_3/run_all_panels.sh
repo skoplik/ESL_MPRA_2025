@@ -63,7 +63,8 @@ python3 $script \
 --mmsplice_path="$mmsplice_path" \
 --pangolin_data_path="$pangolin_data_path" \
 --hal_data_path="$hal_data_path" \
---output_path="$output_path" \
+--output_path="$output_path"
+
 python3 "$manifest_script" \
 --figure_number="3" \
 --figure_panel="A" \
