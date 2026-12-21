@@ -1,0 +1,10 @@
+#!/bin/bash
+alphagenome_path="../alphagenome"
+merged_df_path="../../../Data_Pre-Processing/Post-process_STAR_PSIs/output/merged_05_23_2026.csv"
+output_tsv="alphagenome_16kb/alphagenome_esl_predictions_16kb.tsv"
+alphagenome_track="SPLICE_SITES"
+alphagenome_method="default"
+donor_offset="0"
+acceptor_offset="0"
+alphagenome_context="14"
+use_strand_info="False"

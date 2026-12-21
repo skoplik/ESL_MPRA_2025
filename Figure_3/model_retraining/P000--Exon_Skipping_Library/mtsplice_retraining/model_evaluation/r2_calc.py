@@ -48,32 +48,6 @@ def calc_r2_with_nan_tsplice(x, y, model=None):
     return scores
 
 
-def calc_r2_with_nan_spliceai(x, y, model=None):
-    """
-    since we are using the MMSplice data, 
-    there shouldnt be any NaNs. However,
-    check for those just in case
-    """
-    if model is None:
-        predictions = x
-    else:
-        predictions = model.predict(x)
-    if len(predictions.shape) == 1:
-        predictions = np.reshape(predictions, (predictions.shape[0], 1))
-    if isinstance(y, list):
-        y = np.array(y).reshape(len(y), 1)
-    if len(y.shape) == 1:
-        y = np.reshape(y, (y.shape[0], 1))
-    y_non_nans = np.sum(np.isnan(y), axis=1) == 0
-    predictions = predictions[y_non_nans]
-    y = y[y_non_nans]
-    scores = []
-    for i in range(y.shape[1]):
-        r_value = stats.linregress(predictions[:,i], y[:,i]).rvalue
-        scores.append(r_value**2)
-    return scores
-
-
 def calc_r_with_nan(x, y, model=None, stat="pearson"):
     """
     since we are using the MMSplice data, 

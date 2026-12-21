@@ -14,7 +14,7 @@ from tensorflow.keras.layers import (
     Layer
 )
 from tensorflow.keras import Model, Input
-from mmsplice_retraining.mmsplice_model.layers import ConvDNA  # soft linked to MMSplice's layers.py
+from mmsplice_retraining.layers import ConvDNA
 from mmsplice_retraining.mmsplice_model.global_average_pooling1d_mask0 import GlobalAveragePooling1D_Mask0
 from src.utils.check_version import check_version
 from tensorflow.python.keras.engine.functional import Functional

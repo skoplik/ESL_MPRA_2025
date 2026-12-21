@@ -1,0 +1,9 @@
+#!/bin/bash
+predictions_path="../../../Figure_3/model_comparison/model_predictions_GCF.csv"
+output_dir="."
+merged_df_path="../../../Data_Pre-Processing/Post-process_STAR_PSIs/output/merged_05_23_2026.csv"
+delta_fontsize="11"
+legend_fontsize="8"
+ylabel_fontsize="11"
+title_fontsize="11"
+xtick_fontsize="11"

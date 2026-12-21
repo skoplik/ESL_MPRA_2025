@@ -7,6 +7,7 @@ __pycache__/
 *.pdf
 *.png
 *.svg
+*.tif
 
 # Data and output files
 *.csv
@@ -15,9 +16,11 @@ __pycache__/
 *.xlsx
 *.ipynb
 *.gz
+*.p
 !Data_Pre-Processing/st_final_with_snp_and_coords_05_30_25.csv.gz
 !Data_Pre-Processing/Post-process_STAR_PSIs/output/1e-2_ALL_WITH_WT.csv.gz
 !Data_Pre-Processing/Post-process_STAR_PSIs/output/1e-2_ALL_WTS_VARS_NO_DELTAS.csv.gz
+!Data_Pre-Processing/05_23_2026_st_corrected.csv.gz
 *.bam
 *.bai
 *.fastq
@@ -42,6 +45,8 @@ __pycache__/
 *.RData
 *.rds
 *.pkl
+*.out
+*.err
 
 # ---- added during the May 2026 reprocessing cleanup ----
 # in-place edit backups (.bak_style, .bak_path, .bak_pre_annot, ...)
@@ -77,6 +82,7 @@ archive_2026_09/
 # Shareable model prediction outputs (small; see Figure_3/model_comparison/export_model_predictions.py)
 !Figure_3/model_comparison/model_predictions_MAY_v2.csv.gz
 !Figure_3/AlphaGenome/alphagenome_16k_all_variants_MAY_2026.tsv
+!Figure_3/filters.tar.gz
 
 # Local archive of superseded scripts - kept on disk, not on the branch
 _archive/

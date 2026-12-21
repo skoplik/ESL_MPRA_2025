@@ -1,5 +1,6 @@
 import os
 import pickle
+from collections import defaultdict
 
 ## Import Project
 if __name__ == "__main__":
@@ -16,17 +17,17 @@ if __name__ == "__main__":
     except ModuleNotFoundError:
         # search parent directories for project name
         project_name = opts.get("--project_name", "P000--Exon_Skipping_Library")
-        node = os.getcwd()
+        node = os.path.dirname(__file__)
         for i in range(5): # max depth
             tree, node = os.path.split(node)
-            if node == PROJECT_NAME:
+            if node == project_name:
                 break 
             else:
                 node = tree
         PROJECT_ROOT = os.path.join(tree, node)
-        if node != PROJECT_NAME:
+        if node != project_name:
             # couldn't find project folder 
-            raise ModuleNotFoundError(f"Could not find project directory {PROJECT_NAME}")
+            raise ModuleNotFoundError(f"Could not find project directory ({PROJECT_ROOT}).")
         if PROJECT_ROOT not in sys.path:
             sys.path.append(PROJECT_ROOT)
 
@@ -282,7 +283,10 @@ def load_splits_dir(data_dir, data_names = None, extension = None):
     if data_names is not None:
         files = data_names
     else:
-        files = os.listdir(data_dir)
+        try:
+            files = os.listdir(data_dir)
+        except FileNotFoundError as e:
+            raise e
     if extension is not None:
         files = [i for i in files if extension in i]
     loaded_result = {}
@@ -308,8 +312,6 @@ def load_splits_dir(data_dir, data_names = None, extension = None):
             loaded_result[doc] = False
             continue
     return loaded_result, loaded_files
-
-
 
 
 if __name__ == "__main__":

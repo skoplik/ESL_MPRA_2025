@@ -8,12 +8,12 @@ Figure_S2 C: Cryptic fraction by variant class -> SI_figures/unexpected_SSs/outp
 Figure_S2 D: Top 10 exons ranked by mean unexpected splicing fraction -> SI_figures/unexpected_SSs/outputs_figS2_MAY/fig4_top_exons.pdf
 Figure_S2 E: Positional distribution of unexpected splice sites -> SI_figures/unexpected_SSs/outputs_figS2_MAY/fig3_cryptic_position_map.pdf
 
-Figure_S3 A: Scatter, five models benchmarked -> Figure_3/plots_MAY_v2/merged_output/scatter_5panel_inference.pdf
-Figure_S3 B: Test set + aggregate, all models + retrained -> Figure_3/plots_MAY_v2/merged_output/scatter_6panel_with_testset.pdf
-Figure_S3 C: Pearson r / MSE by variant region (upstream intron, exon, downstream intron) -> Figure_3/plots_MAY_v2/MMSplice/mmsplice_improvement_region.pdf
-Figure_S3 D: Pearson r / MSE by positional category (core 0-4 nt, proximal, distal) -> Figure_3/plots_MAY_v2/MMSplice/mmsplice_improvement_pos_bin.pdf
-Figure_S3 E: Pearson r / MSE by reference exon PSI -> Figure_3/plots_MAY_v2/MMSplice/mmsplice_improvement_psi_bin.pdf
-Figure_S3 F: Pearson r / MSE by dlogit variant effect (strong SDVs |dlogit| > 2) -> Figure_3/plots_MAY_v2/MMSplice/mmsplice_improvement_sdv_bin.pdf
+Figure_S3 A: All models scatterplot -> Figure_3/panelB/merged_output/general_bench_5panel_scatter_all_mmsplice_valid.pdf
+Figure_S3 B: All models scatterplot, 0 or 1 PSI filtered -> Figure_3/panelB/merged_output/general_bench_5panel_scatter_all_mmsplice_valid_0-1_filter.pdf
+Figure_S3 C: MMSplice retraining by SNV transcript location -> SI_figures/S3_MMSplice/panelCDEF/baseline_vs_retrained_bar_transcript.pdf
+Figure_S3 D: MMSplice retraining by SNV position -> SI_figures/S3_MMSplice/panelCDEF/baseline_vs_retrained_bar_position.pdf
+Figure_S3 E: MMSplice retraining by PSI bin -> SI_figures/S3_MMSplice/panelCDEF/baseline_vs_retrained_bar_psi.pdf
+Figure_S3 F: MMSplice retraining by SNV strength -> SI_figures/S3_MMSplice/panelCDEF/baseline_vs_retrained_bar_sdv.pdf
 
 Figure_S4 A: Disease-exon RT-PCR validation -> GEL
 Figure_S4 B: Gel image with PSIs -> GEL
@@ -45,6 +45,17 @@ Figure_S9 D: Representative sequence / motif selection -> SCHEMATIC
 Figure_S9 E: NSSM COLQ exon 5 -> Figure_4/outputs/nssm_MAY/ALL/COLQ_exon_5_chr3:15478977-15479003:-_ALL_delta_logit.pdf
 Figure_S9 F: RT-PCR gels, COLQ motif disruption -> GEL
 Figure_S9 G: HPA expression SRSF3/SRSF9/HNRNPH2 -> EXTERNAL
+Figure_S10 A: Baseline MMSplice scatterplots on test set -> SI_figures/S10_model_improvements/panelAB/MMSplice/general_bench_baseline_mmsplice_mmsplice_test_set.pdf | SI_figures/S10_model_improvements/panelAB/MMSplice/general_bench_baseline_mmsplice_mmsplice_test_0_or_1_filter.pdf
+Figure_S10 B: AlphaGenome variant effect prediction on test sets -> SI_figures/S10_model_improvements/panelAB/AlphaGenome/general_bench_alphagenome_16kb_mmsplice_test_set.pdf | SI_figures/S10_model_improvements/panelAB/AlphaGenome/general_bench_alphagenome_16kb_mmsplice_test_0_or_1_filter.pdf
+Figure_S10 C: Recall per ∆logit(PSI) bin -> SI_figures/S10_model_improvements/panelCDEFG/density_threshold_binned/proportion_per_logit_range_double_threshold_binned_02.pdf
+Figure_S10 D: Exon families in val and test with lower MSE barplot (threshold=0.2) -> SI_figures/S10_model_improvements/panelCDEFG/stacked_barplots/mmsplice_mse_improved_exons_bar_02_val_test.pdf
+Figure_S10 E: Exon families in val and test with lower MSE barplot (threshold=1.0) -> SI_figures/S10_model_improvements/panelCDEFG/stacked_barplots/mmsplice_mse_improved_exons_bar_1_val_test.pdf
+Figure_S10 F: NSSM for SHOX2 exon 2 -> SI_figures/S10_model_improvements/panelCDEFG/SSMs/plots/SHOX2_exon_2.tif
+Figure_S10 G: NSSM for SCN5A exon 24 -> SI_figures/S10_model_improvements/panelCDEFG/SSMs/plots/SCN5A_exon_24.tif
+Figure_S11 A: AlphaGenome cell type-aware variant effect predictions -> SI_figures/S11_cell_type_models/panelAC/alphagenome_variant_cell_dlogit.tif
+Figure_S11 B: Retrained TSplice cell type-specific effect predictions -> SI_figures/S11_cell_type_models/panelBD/tsplice_retrained_test.tif
+Figure_S11 C: AlphaGenome cell type-specific effect predictions  -> SI_figures/S11_cell_type_models/panelAC/alphagenome_cell_dlogit.tif
+Figure_S11 D: Baseline TSplice modified for cell type predictions -> SI_figures/S11_cell_type_models/panelBD/tsplice_baseline_test.tif
 
 Data_S1: Hotspot exon dlogit(PSI) distributions with ClinVar SNVs (SI_figures/hotspot_exons/plot_hotspots_MAY.py) -> SI_figures/hotspot_exons/outputs/hotspot_overlap_clinvar_stripplot_MAY.pdf
 Data_S1 (saturated): Highly saturated exons (>=300 variants) dlogit(PSI) with ClinVar (SI_figures/highly_saturated_exons/plot_saturated_exons_MAY.py) -> SI_figures/highly_saturated_exons/outputs/saturated_exons_clinvar_stripplot_MAY.pdf

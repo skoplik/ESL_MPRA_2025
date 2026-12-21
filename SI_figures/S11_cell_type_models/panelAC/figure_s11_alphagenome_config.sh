@@ -1,0 +1,13 @@
+#!/bin/bash
+alphagenome_dir="../../../Figure_3/AlphaGenome/alphagenome_cell/all_ontology_predictions"
+output_dir="."
+alphagenome_file="alphagenome_cell_predictions_all_ontology_junctions_16kb_fill_0"
+tsplice_rt_predictions_path="../../../Figure_3/MTSplice/mtsplice_predictions/tsplice_predictions_dlogit.csv"
+mtsplice_rt_predictions_path="../../../Figure_3/MTSplice/mtsplice_predictions/mtsplice_predictions_dlogit.csv"
+all_samples_path="../../../Data_Pre-Processing/Post-process_STAR_PSIs/output/05_23_20261_e-2_ALL_WTS_VARS_NO_DELTAS_with_SI.csv"
+merged_df_path="../../../Data_Pre-Processing/Post-process_STAR_PSIs/output/merged_05_23_2026.csv"
+mtsplice_data_dir="../../../Figure_3/model_retraining/data_splits/mtsplice/merged_mm_mt_splice_logit_mtsplice_split2"
+split="test"
+fontsize="14"
+fig_height="4.96"
+fig_width="17"
