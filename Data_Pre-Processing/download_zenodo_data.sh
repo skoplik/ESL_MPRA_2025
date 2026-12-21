@@ -36,6 +36,16 @@ check_mv() {
     mv "$1" "$2"
 }
 
+# Tarballs are moved into place above; unpack them where the figure
+# scripts expect to find their contents.
+extract() {
+    if [[ ! -f "$1" ]]; then
+        echo "Does not exist: $1" >&2
+        return 1
+    fi
+    tar -xzf "$1" -C "$(dirname "$1")" && rm -f "$1"
+}
+
 check_mv "$directory/Figure_3/AlphaGenome/alphagenome_1Mb/alphagenome_1Mb.tar.gz" \
     "$ESL/Figure_3/AlphaGenome/alphagenome_1Mb"
 check_mv "$directory/Figure_3/AlphaGenome/alphagenome_16kb/alphagenome_16kb.tar.gz" \
@@ -67,5 +77,15 @@ check_mv "$directory/Data_Pre-Processing/Post-process_STAR_PSIs/output/05_23_202
 check_mv "$directory/Data_Pre-Processing/Post-process_STAR_PSIs/output/merged_05_23_2026.csv.gz" \
     "$ESL/Data_Pre-Processing/Post-process_STAR_PSIs/output"
 
+extract "$ESL/Figure_3/AlphaGenome/alphagenome_1Mb/alphagenome_1Mb.tar.gz"
+extract "$ESL/Figure_3/AlphaGenome/alphagenome_16kb/alphagenome_16kb.tar.gz"
+extract "$ESL/Figure_3/AlphaGenome/alphagenome_cell/all_ontology_predictions.tar.gz"
+extract "$ESL/Figure_3/SpliceAI/spliceai_predictions.tar.gz"
+extract "$ESL/Figure_3/MMSplice/mmsplice_predictions.tar.gz"
+extract "$ESL/Figure_3/MTSplice/mtsplice_predictions.tar.gz"
+extract "$ESL/Figure_3/Pangolin/pangolin_predictions.tar.gz"
+extract "$ESL/Figure_3/HAL/hal_predictions.tar.gz"
+extract "$ESL/Figure_3/model_retraining/data_splits.tar.gz"
+extract "$ESL/Figure_3/filters.tar.gz"
 
 echo "DONE"
