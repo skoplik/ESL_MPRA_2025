@@ -35,7 +35,7 @@ MINCOV = args.mincov
 
 # ── Paths ────────────────────────────────────────────────────────────────────
 KNOWNGENE_GTF = "/ESL/Figures_SK/General_preprocessing/fix_supertable_2/hg38.knownGene.gtf"
-MPRA_CSV      = "/ESL/Figures_SK/General_preprocessing/output_03_16_2026/03_16_2026_1e-2_ALL_WTS_VARS_NO_DELTAS.csv"
+MPRA_CSV      = "/ESL/ESL_MPRA/Data_Pre-Processing/Post-process_STAR_PSIs/output/1e-2_ALL_WTS_VARS_NO_DELTAS.csv.gz"
 GTEX_GCT      = "/ESL/Data/GTEx/GTEx_Analysis_2025-08-22_v11_STARv2.7.11b_junctions.gct.gz"
 OUTPUT_DIR    = f"/ESL/Analysis/Native/output_GTEx_v11_WT_comparison_mincov{MINCOV}"
 

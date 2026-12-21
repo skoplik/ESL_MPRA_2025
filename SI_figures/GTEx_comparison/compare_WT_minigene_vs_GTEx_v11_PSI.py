@@ -27,7 +27,7 @@ args = parser.parse_args()
 MINCOV = args.mincov
 
 # ── Paths ────────────────────────────────────────────────────────────────────
-MPRA_CSV   = "/ESL/Figures_SK/General_preprocessing/output_03_16_2026/03_16_2026_1e-2_ALL_WTS_VARS_NO_DELTAS.csv"
+MPRA_CSV   = "/ESL/ESL_MPRA/Data_Pre-Processing/Post-process_STAR_PSIs/output/1e-2_ALL_WTS_VARS_NO_DELTAS.csv.gz"
 OUTPUT_DIR = f"/ESL/Analysis/Native/output_GTEx_v11_WT_comparison_mincov{MINCOV}"
 GTEX_PSI   = os.path.join(OUTPUT_DIR, "GTEx_v11_allTissue_avg_STAR_ref_PSIs.txt")
 

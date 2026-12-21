@@ -168,7 +168,7 @@ def plot_table_bar(df, value_column, error_column, pwm_dict, output_file, title)
 
 def main():
     effects_csv = '/ESL/ESL_MPRA/Figure_6/outputs/effect_size_MAY_v2/out_MAY_v2_boots_0_exon.csv'
-    super_table_csv = '/ESL/ESL_MPRA/Figure_6/inputs/supertable/final_super_table_04_21_2025_with_event_and_gene_exon.csv'
+    super_table_csv = '/ESL/ESL_MPRA/Data_Pre-Processing/Post-process_STAR_PSIs/output/st_corrected.csv'
     cluster_tab = '/ESL/ESL_MPRA/Figure_6/inputs/motif_clusters/clusters.tab'
     transfac_file = '/ESL/ESL_MPRA/Figure_6/inputs/motif_clusters/Root_motifs.tf'
     output_dir = '/ESL/ESL_MPRA/Figure_6/outputs/effect_size_MAY_v2/plots/table_logo'
