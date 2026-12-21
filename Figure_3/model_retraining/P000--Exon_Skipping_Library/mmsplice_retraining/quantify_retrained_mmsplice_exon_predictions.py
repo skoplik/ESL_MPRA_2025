@@ -786,7 +786,7 @@ if __name__ == "__main__":
     merged_df_path = data_info["merged_df_path"]
     merged_df = pd.read_csv(merged_df_path)
     predictions = pd.read_csv(os.path.join(mmsplice_dir, "predictions.csv"))
-    if splitlower() != "full":
+    if split.lower() != "full":
         test_set = predictions[predictions["Split"] == split]
     else:
         test_set = predictions

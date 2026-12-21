@@ -18,11 +18,9 @@ def get_new_dir(path_, suffix = "", debug = False):
     """
     path_num = []
     # get the model number given
-    # TODO: technically path dirs could have . in them,
-    # so should use os.path.split
-    if "." in path_: # for files, e.g. model12.hdf5
+    if "." in os.path.split(path_)[-1]: # for files, e.g. model12.hdf5
         file_path = path_.split(".")
-        file_name = file_path[0]
+        file_name = ".".join(file_path[:-1])
         extension = file_path[-1]
         assert suffix, "file extension not given but exists in input"
     else: # for directories, e.g. models/model10

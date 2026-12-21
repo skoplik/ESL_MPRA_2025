@@ -50,7 +50,7 @@ if __name__ == "__main__":
     except ModuleNotFoundError:
         # search parent directories for project name
         project_name = "P000--Exon_Skipping_Library"
-        node = os.getcwd()
+        node = os.path.dirname(__file__)
         for i in range(5): # max depth
             tree, node = os.path.split(node)
             if node == project_name:
@@ -61,7 +61,7 @@ if __name__ == "__main__":
         if node != project_name:
             # couldn't find project folder 
             raise ModuleNotFoundError(
-                f"Could not find project directory {PROJECT_NAME}"
+                f"Could not find project directory {PROJECT_ROOT}"
             )
         if PROJECT_ROOT not in sys.path:
             sys.path.append(PROJECT_ROOT)
@@ -102,6 +102,7 @@ if __name__ == "__main__":
         "alphagenome_method=",
         "use_strand_info=",
         "parallel_split=",
+        "n_gpus=",
         "help",
         "debug",
     ])
@@ -137,10 +138,12 @@ if __name__ == "__main__":
         prediction_don_offset = 0
         parallel_split = None
         use_strand_info = False
+        n_gpus = 4
     # Load model (from alphagenome finetune)
     else:
         debug = False
         alphagenome_path = opts["--alphagenome_path"]
+        alphagenome_path = os.path.abspath(alphagenome_path)
         merged_df_path = opts["--merged_df_path"]
         alphagenome_track = opts["--alphagenome_track"]
         valid_tracks = ["SPLICE_SITES", "SPLICE_SITE_USAGE"]
@@ -156,7 +159,8 @@ if __name__ == "__main__":
         if alphagenome_method not in valid_methods:
             raise ValueError(
                 f"AlphaGenome method must be either "
-                f"{valid_methods[0]} or {valid_methods[1]}"
+                f"{valid_methods[0]} or {valid_methods[1]}, "
+                f"got '{alphagenome_method}'"
             ) 
         if alphagenome_method == "interval":
             raise NotImplementedError(
@@ -168,6 +172,11 @@ if __name__ == "__main__":
         prediction_don_offset = int(opts["--donor_offset"])
         use_strand_info = bool_map(opts["--use_strand_info"])
         parallel_split = opts.get("--parallel_split", "")
+        n_gpus = opts.get("--n_gpus", "")
+        if not n_gpus:
+            n_gpus = 4
+        else:
+            n_gpus = int(n_gpus)
         if not parallel_split:
             parallel_split = None
         else:
@@ -214,8 +223,7 @@ def get_splice_scores(seq):
     return out.splice_sites.values, offset
 
 
-N_CARDS = 4
-def split_df_parallel(df, parallel_split, n_workers = N_CARDS):
+def split_df_parallel(df, parallel_split, n_workers=4):
     """
     Split dataframe into four to process in parallel.
     0-indexed (0, 1, 2, 3) for 4 workers
@@ -500,7 +508,7 @@ if __name__ == "__main__":
     
     # read in ESL data
     merged_df = pd.read_csv(merged_df_path)
-    merged_df = split_df_parallel(merged_df, parallel_split)
+    merged_df = split_df_parallel(merged_df, parallel_split, n_gpus)
     if parallel_split is not None:
         output_tsv = output_tsv.replace(
             ".tsv",

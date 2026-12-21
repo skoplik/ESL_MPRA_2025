@@ -281,6 +281,7 @@ from src.esl import (
     cell_types,
     cell_types2,
     Expit,
+    TISSUES,
 )
 from src.model_eval import (
     r2,
@@ -459,28 +460,6 @@ def get_tissue_indexes(keys):
     """Get baseline weights for the final dense layer"""
     return [tissue_index_map[i] for i in keys]
 
-
-TISSUES = [
-    "Retina - Eye", "RPE/Choroid/Sclera - Eye", "Subcutaneous - Adipose",
-    "Visceral (Omentum) - Adipose", "Adrenal Gland", "Aorta - Artery",
-    "Coronary - Artery", "Tibial - Artery", "Bladder", "Amygdala - Brain",
-    "Anterior cingulate - Brain", "Caudate nucleus - Brain",
-    "Cerebellar Hemisphere - Brain", "Cerebellum - Brain", "Cortex - Brain",
-    "Frontal Cortex - Brain", "Hippocampus - Brain", "Hypothalamus - Brain",
-    "Nucleus accumbens - Brain", "Putamen - Brain",
-    "Spinal cord (C1) - Brain", "Substantia nigra - Brain",
-    "Mammary Tissue - Breast", "EBV-xform lymphocytes - Cells",
-    "Leukemia (CML) - Cells", "Xform. fibroblasts - Cells",
-    "Ectocervix - Cervix", "Endocervix - Cervix", "Sigmoid - Colon",
-    "Transverse - Colon", "Gastroesoph. Junc. - Esophagus",
-    "Mucosa - Esophagus", "Muscularis - Esophagus", "Fallopian Tube",
-    "Atrial Appendage - Heart", "Left Ventricle - Heart", "Cortex - Kidney",
-    "Liver", "Lung", "Minor Salivary Gland", "Skeletal - Muscle",
-    "Tibial - Nerve", "Ovary", "Pancreas", "Pituitary", "Prostate",
-    "Not Sun Exposed - Skin", "Sun Exposed (Lower leg) - Skin",
-    "Ileum - Small Intestine", "Spleen", "Stomach", "Testis", "Thyroid",
-    "Uterus", "Vagina", "Whole Blood"
-]
 
 # Get the weigths by aggregating across the relevant cell types
 # for the 5 cancer cell lines

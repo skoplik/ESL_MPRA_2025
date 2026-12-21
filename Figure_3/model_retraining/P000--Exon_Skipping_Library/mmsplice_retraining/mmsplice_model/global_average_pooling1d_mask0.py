@@ -1,6 +1,9 @@
 
 import tensorflow.keras.backend as K
-from .layers import normalize_data_format  # soft linked to MMSplice's layers.py
+import sys
+import os
+sys.path.append(os.path.dirname(os.path.dirname(__file__)))
+from layers import normalize_data_format  # soft linked to MMSplice's layers.py
 from tensorflow.keras.layers import Layer
 
 

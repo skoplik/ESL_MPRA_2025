@@ -14,6 +14,29 @@ SMN2_INTRON6  = "GTAAGTAATCACTCAGCATCTTTTCCTGACAATTTTTTTGTAGTTATGTGACTTTGTTTTGTA
 SMN2_INTRON7  = "AAAGTGAATCTTACTTTTGTAAAACTTTATGGTTTGTGGAAAACAAATGTTTTTGAACATTTAAAAAGTTCAGATGTTAGAAAGTTGAAAGGTTAATGTAAAACAATCAATATTAAAGAATTTTGATGCCAAAACTATTAGATAAAAGGTTAATCTACATCCCTACTAGAATTCTCATACTTAACTGGTTGGTTGTGTGGAAGAAACATACTTTCACAATAAAGAGCTTTAGGATATGATGCCATTTTATATCACTAGTAGGCAGACCAGCAGACTTTTTTTTATTGTGATATGGGATAACCTAGGCATACTGCACTGTACACTCTGACATATGAAGTGCTCTAGTCAAGTTTAACTGGTGTCCACAGAGGACATGGTTTAACTGGAATTCGTCAAGCCTCTGGTTCTAATTTCTCATTTGCAG"
 
 
+TISSUES = [
+    "Retina - Eye", "RPE/Choroid/Sclera - Eye", "Subcutaneous - Adipose",
+    "Visceral (Omentum) - Adipose", "Adrenal Gland", "Aorta - Artery",
+    "Coronary - Artery", "Tibial - Artery", "Bladder", "Amygdala - Brain",
+    "Anterior cingulate - Brain", "Caudate nucleus - Brain",
+    "Cerebellar Hemisphere - Brain", "Cerebellum - Brain", "Cortex - Brain",
+    "Frontal Cortex - Brain", "Hippocampus - Brain", "Hypothalamus - Brain",
+    "Nucleus accumbens - Brain", "Putamen - Brain",
+    "Spinal cord (C1) - Brain", "Substantia nigra - Brain",
+    "Mammary Tissue - Breast", "EBV-xform lymphocytes - Cells",
+    "Leukemia (CML) - Cells", "Xform. fibroblasts - Cells",
+    "Ectocervix - Cervix", "Endocervix - Cervix", "Sigmoid - Colon",
+    "Transverse - Colon", "Gastroesoph. Junc. - Esophagus",
+    "Mucosa - Esophagus", "Muscularis - Esophagus", "Fallopian Tube",
+    "Atrial Appendage - Heart", "Left Ventricle - Heart", "Cortex - Kidney",
+    "Liver", "Lung", "Minor Salivary Gland", "Skeletal - Muscle",
+    "Tibial - Nerve", "Ovary", "Pancreas", "Pituitary", "Prostate",
+    "Not Sun Exposed - Skin", "Sun Exposed (Lower leg) - Skin",
+    "Ileum - Small Intestine", "Spleen", "Stomach", "Testis", "Thyroid",
+    "Uterus", "Vagina", "Whole Blood"
+]
+
+
 def clip(x, clip_threshold=0.01):
     return np.clip(x, clip_threshold, 1 - clip_threshold)
 

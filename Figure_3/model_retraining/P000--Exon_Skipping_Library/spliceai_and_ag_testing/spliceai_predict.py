@@ -4,6 +4,7 @@ import sys
 import numpy as np
 import matplotlib.pyplot as plt
 import pandas as pd
+import subprocess
 import logging
 logging.basicConfig(
     level=logging.INFO,
@@ -15,7 +16,7 @@ from tensorflow.keras.models import load_model
 import scipy.stats as stats
 
 project_name = "P000--Exon_Skipping_Library"
-node = os.getcwd()
+node = __file__
 for i in range(5): # max depth
     tree, node = os.path.split(node)
     if node == project_name:
@@ -52,11 +53,11 @@ def go_up_n_dir(path, n):
 
 
 def load_spliceai(pre_path):
-    model1 = load_model(os.path.join(pre_path, 'models', 'spliceai1.h5'))
-    model2 = load_model(os.path.join(pre_path, 'models', 'spliceai2.h5'))
-    model3 = load_model(os.path.join(pre_path, 'models', 'spliceai3.h5'))
-    model4 = load_model(os.path.join(pre_path, 'models', 'spliceai4.h5'))
-    model5 = load_model(os.path.join(pre_path, 'models', 'spliceai5.h5'))
+    model1 = load_model(os.path.join(pre_path, 'spliceai1.h5'))
+    model2 = load_model(os.path.join(pre_path, 'spliceai2.h5'))
+    model3 = load_model(os.path.join(pre_path, 'spliceai3.h5'))
+    model4 = load_model(os.path.join(pre_path, 'spliceai4.h5'))
+    model5 = load_model(os.path.join(pre_path, 'spliceai5.h5'))
     return [model1, model2, model3, model4, model5]
 
 
@@ -319,7 +320,6 @@ if __name__ == "__main__":
             projects,
             "model_repository",
             "SpliceAI",
-            "spliceai",
         )
         merged_df_path = os.path.join(
             projects,
@@ -355,10 +355,26 @@ if __name__ == "__main__":
         merged_df = merged_df.iloc[range(5)]
     logging.info(f"read merged_df from {merged_df_path}")
     
-    sys.path.append(spliceai_path)
-    from utils import one_hot_encode
+    if not os.path.exists(spliceai_path):
+        # clone SpliceAI git repo
+        url = "https://github.com/Illumina/SpliceAI.git"
+        dest = spliceai_path
+        subprocess.run(["git", "clone", url, dest], check=True)
+    
+    # import one_hot_encode without calling __init__.py
+    sys.path.append(os.path.join(spliceai_path, "spliceai"))
+    try:
+        from utils import one_hot_encode
+    except ModuleNotFoundError as e:
+        print(sys.path)
+        raise e
     logging.info(f"loading spliceai models from {spliceai_path}")
-    spliceai_models = load_spliceai(spliceai_path)
+    spliceai_model_dir = os.path.join(
+        spliceai_path,
+        "spliceai",
+        "models",
+    )
+    spliceai_models = load_spliceai(spliceai_model_dir)
 
     logging.info("building sequences")
     var_seqs, ref_seqs, var_lens, ref_lens = get_sequences(merged_df)
@@ -372,37 +388,11 @@ if __name__ == "__main__":
         skip_keys = ["full", "full_ref"])
 
     df = df.rename(columns={"mean_dlogit" : "experimental_dlogit"})
+    if not os.path.exists(output_dir):
+        os.mkdir(output_dir)
     df.to_csv(os.path.join(
         output_dir,
         "spliceai_predictions_compass.csv",
     ), index=False) 
-    plot_predictions(
-        df,
-        output_dir,
-        save=True,
-    )
-    if not mmsplice_data_dir:
-        logging.warning(
-            "Skipping plotting for train/val/test "
-            "due to empty or missing mmsplice_data_dir input"
-        )
-        sys.exit(0)
-
-    if debug:
-        df = pd.read_csv("/storage/yu/Projects/P000--ESL_continuation/GitHub/P000--Exon_Skipping_Library/spliceai_and_ag_testing/spliceai_predictions/spliceai_predictions_compass.csv")
-        
-    # load metadata to get splits
-    loaded, metadata = load_splits_dir(mmsplice_data_dir, extension=".csv")
-    
-    for dataset in ("train", "val", "test"):
-        m = metadata[f"metadata_{dataset}"]
-        df_split = filter_to_metadata(df, m, dataset)
-        plot_predictions(
-            df_split,
-            output_dir, 
-            save=True,
-            split=dataset,
-        )
-    
     logging.info("done")
 

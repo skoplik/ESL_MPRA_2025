@@ -1,0 +1,11 @@
+#!/bin/bash
+predictions_path="../MMSplice/mmsplice_predictions/mmsplice_predictions.csv"
+output_dir="."
+filters=",../filters/mmsplice_valid_0-1_filter.csv"
+filter_names=",0_or_1_PSI_excluded"
+xlabel_fontsize="15"
+ylabel_fontsize="15"
+title_fontsize="15"
+tick_fontsize="12"
+label_fontsize="12"
+splits="Test"

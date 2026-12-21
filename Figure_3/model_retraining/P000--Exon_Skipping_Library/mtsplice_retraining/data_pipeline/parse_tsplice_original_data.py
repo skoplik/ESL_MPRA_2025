@@ -4,35 +4,19 @@ import os
 import numpy as np
 import pandas as pd
 import sys
+from collections import Counter
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 
-
-from spliceai_retraining.data_pipeline.get_genomic_sequences import chrom_pos
+from mtsplice_retraining.data_pipeline.get_genomic_sequences import chrom_pos
 from mtsplice_retraining.data_pipeline.data_split_one_hot_tsplice import encodeDNA, process_sequences_mt
+from src.esl import (
+    SMN2_INTRON6 as SMN2_intron6,
+    SMN2_INTRON7 as SMN2_intron7,
+    cell_types,
+    cell_types2,
+    TISSUES,
+)
 
-cell_types = ["HEK293", "HeLa", "K562", "MCF7", "HMC3"]
-cell_types2 = [i if i != "HEK293" else "HEK" for i in cell_types]
-TISSUES = [
-    'Retina - Eye', 'RPE/Choroid/Sclera - Eye', 'Subcutaneous - Adipose',
-    'Visceral (Omentum) - Adipose', 'Adrenal Gland', 'Aorta - Artery',
-    'Coronary - Artery', 'Tibial - Artery', 'Bladder', 'Amygdala - Brain',
-    'Anterior cingulate - Brain', 'Caudate nucleus - Brain',
-    'Cerebellar Hemisphere - Brain', 'Cerebellum - Brain', 'Cortex - Brain',
-    'Frontal Cortex - Brain', 'Hippocampus - Brain', 'Hypothalamus - Brain',
-    'Nucleus accumbens - Brain', 'Putamen - Brain',
-    'Spinal cord (C1) - Brain', 'Substantia nigra - Brain',
-    'Mammary Tissue - Breast', 'EBV-xform lymphocytes - Cells',
-    'Leukemia (CML) - Cells', 'Xform. fibroblasts - Cells',
-    'Ectocervix - Cervix', 'Endocervix - Cervix', 'Sigmoid - Colon',
-    'Transverse - Colon', 'Gastroesoph. Junc. - Esophagus',
-    'Mucosa - Esophagus', 'Muscularis - Esophagus', 'Fallopian Tube',
-    'Atrial Appendage - Heart', 'Left Ventricle - Heart', 'Cortex - Kidney',
-    'Liver', 'Lung', 'Minor Salivary Gland', 'Skeletal - Muscle',
-    'Tibial - Nerve', 'Ovary', 'Pancreas', 'Pituitary', 'Prostate',
-    'Not Sun Exposed - Skin', 'Sun Exposed (Lower leg) - Skin',
-    'Ileum - Small Intestine', 'Spleen', 'Stomach', 'Testis', 'Thyroid',
-    'Uterus', 'Vagina', 'Whole Blood'
-]
 
 def process_sequences_mt(exon, intron1, intron2):
     original_sizes = (len(exon), len(intron1), len(intron2))
@@ -343,8 +327,8 @@ def get_final_tsplice_data(data, data_indexes, context):
                 raise ValueError(f"Wrong size, {chromosome_id}, {processed_sample_id}")
             previous_size = len(seqL_one_hot)
             if len(seqL_one_hot) != len(seqR_one_hot):
-                breakpoint()
-                " mismatch L and R shapes "
+                raise ValueError("Mismatch L and R shapes!")
+                
             sequence = sample[data_indexes["full_sequence"]]
             bounds_start = sample[data_indexes["bounds_start"]]
             bounds_end = sample[data_indexes["bounds_end"]]
@@ -368,7 +352,6 @@ def get_final_tsplice_data(data, data_indexes, context):
                                                   context = context) 
             except AssertionError as e:
                 print(f"assertion error at sequence {chromosome_id, processed_sample_id}")
-                breakpoint()
                 raise e
             
             try:
@@ -396,8 +379,8 @@ def get_final_tsplice_data(data, data_indexes, context):
                 seqL_one_hot.append(encodeDNA(seqL))
                 seqR_one_hot.append(encodeDNA(seqR))
                 if len(seqL_one_hot) != len(seqR_one_hot):
-                    breakpoint()
-                    " mismatch L and R shapes "
+                    raise ValueError("mismatch L and R shapes!")
+                    
 
             # could add more identifiers, but it should still be possible
             # to recover any information as necessary
@@ -483,8 +466,6 @@ def cell_delta_logit(cell_type_data, clip_threshold=0.01):
     dlogit(psi)_i = logit(cell_i_psi) - logit(mean(cell_i_psi))
     """
     if np.max(cell_type_data) > 1.0:
-        "CHECK PSI"
-        breakpoint()
         cell_type_data /= 100
     clipped_psi = clip(cell_type_data, clip_threshold=clip_threshold)
     cell_type_mean = np.nanmean(clipped_psi, axis=1).reshape((clipped_psi.shape[0],1))
@@ -525,8 +506,7 @@ if __name__ == "__main__":
                 break
     chrom_names = sort_chrom_names(chrom_names)
 
-    breakpoint()
-    " reading from genome "
+    print("reading from genome")
     data = chrom_pos(genome_data_path, chrom_names)   
     # (sequence, bounds start, bounds end, exon start, exon end, gene ids) 
     # validate sequence reading from genome was correct
@@ -556,16 +536,14 @@ if __name__ == "__main__":
         y_psi = y_psi.to_numpy()
 
 
-    breakpoint()
-    " check y_psi "
 
+    print("Got PSI values")
     seq_L_concat = np.stack(seq_L, axis = 0) # is currently a list, so change into numpy array
     seq_R_concat = np.stack(seq_R, axis = 0)
 
     # get the indexes to split seqL, seqR, psi
     train_split_ids, val_split_ids, test_split_ids = data_split_ascot_tsplice(metadata, psi_df)
-    breakpoint()
-    " testing split execution "
+    print("Split execution")
 
     train, val, test = execute_split(train_split_ids, val_split_ids, test_split_ids, seq_L_concat, seq_R_concat, y_psi) 
 
@@ -573,24 +551,7 @@ if __name__ == "__main__":
     val_y_dlogit = cell_delta_logit(val[2], clip_threshold=clip_threshold)
     test_y_dlogit = cell_delta_logit(test[2], clip_threshold=clip_threshold)
 
-    from collections import Counter
 
-    acceptors = {"+": Counter(), "-": Counter()}
-    donors = {"+": Counter(), "-": Counter()}
-
-    for i, meta in enumerate(metadata):
-        sample_id = meta[0]
-        strand = psi_df.iloc[sample_id]["exon_strand"]
-
-        acceptors[strand][decoded_seqL[i][298:300]] += 1
-        donors[strand][decoded_seqR[i][100:102]] += 1
-
-    print(acceptors)
-    print(donors)
-
-
-    breakpoint()
-    " test process NaNs "
     ### Processing NaNs
     # like with the ESL data, drop in train if all values are NaN
     # and drop in val/test if any values are NaN
@@ -646,8 +607,7 @@ if __name__ == "__main__":
     print(f"number of samples in val: {size_val} ({percentage_val}%)")
     print(f"number of samples in test: {size_test} ({percentage_test}%)")
 
-    breakpoint()
-    " will now save data "
+    print("saving data")
 
     ### Save the final splits and metadata
     tsplice_metadata_to_csv(metadata_train,  os.path.join(out_directory, "metadata_train.csv"))

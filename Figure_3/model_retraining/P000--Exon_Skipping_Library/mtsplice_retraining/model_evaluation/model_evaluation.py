@@ -36,30 +36,6 @@ def tsplice_dlogit_scale(prediction, cell_mean):
     return prediction
 
 
-def output_spliceai_r2_table(scaled_data):
-    tables = {}
-    for dataset in scaled_data:
-        scaled_data_i = scaled_data[dataset]
-        scale_mapping = scaled_data_i.todict()
-        for scale in scale_mapping:
-            if scale in tables:
-                tables[scale][dataset] = scale_mapping[scale]
-            else:
-                tables[scale] = {dataset : scale_mapping[scale]}
-    display = []
-    for scale in tables:
-        display.append(
-            print_table(
-                cell_types,
-                tables[scale],
-                title=f"R^2 Delta Logit {scale}",
-                print_string=False
-            )
-        )
-    return display
-
-
-
 def output_tsplice_r2_table(tsplice_predictions, splice="tsplice"):
     assert splice == "tsplice" or splice == "mtsplice", (
         f"Got unexpected splice argument '{splice}'."

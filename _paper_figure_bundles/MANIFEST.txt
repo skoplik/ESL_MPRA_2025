@@ -12,9 +12,14 @@ Figure_2 C: dlogit(PSI) by reference-PSI quantiles -> Figure_2/outputs/plots/sta
 Figure_2 D: dlogit by SNV position rel. SA/SD + SA/SD zoom insets -> Figure_2/outputs/plots/dpsi_by_pos_avg_delta_logit_pos_plot_plasma.pdf | Figure_2/outputs/plots/dpsi_by_pos_zoom_SA.pdf | Figure_2/outputs/plots/dpsi_by_pos_zoom_SD.pdf
 Figure_2 E: Additive effects of SNVs vs double variant (annotated) -> Figure_2/outputs/plots/dnv_snv_scatter_additive.pdf
 Figure_3 A: Model inference workflow (schematic) -> SCHEMATIC-no-plot
-Figure_3 B: Bar plot Pearson r for 5 baseline models -> Figure_3/plots_MAY_v2/merged_output/bar_inference_model_comparison.pdf
-Figure_3 C: Scatter baseline vs retrained MMSplice (testset+aggregate) -> Figure_3/plots_MAY_v2/merged_output/scatter_mmsplice_baseline_vs_retrained.pdf
-Figure_3 D: Bar retrained benchmarking testset+aggregate -> Figure_3/plots_MAY_v2/merged_output/bar_retrained_benchmarking_agg_train_test.pdf
+Figure_3 B: Splicing models barplot -> Figure_3/panelB/merged_output/bar_full_model_comparison.pdf
+Figure_3 C: Schematic of MMSplice retraining process -> SCHEMATIC-no-plot
+Figure_3 D: Retrained MMSplice scatter -> Figure_3/panelDE/mmsplice_mae_barplot_test.tif
+Figure_3 E: Retrained MMSplice scatter (PSI filtered) -> Figure_3/panelDE/mmsplice_mae_barplot_test_0-1_PSI_excluded.tif
+Figure_3 F: Model comparison for SDVs -> Figure_3/panelF/baseline_vs_retrained_bar_sdv_mini.pdf
+Figure_3 G: Schematic of TSplice and MTSplice retraining and prediction objective for each model -> SCHEMATIC-no-plot
+Figure_3 H: MTSplice baseline scatter -> Figure_3/panelHI/mtsplice_baseline_test.tif
+Figure_3 I: MTSplice retrained scatter -> Figure_3/panelHI/mtsplice_retrained_test.tif
 Figure_4 A: Avg dlogit distribution by ClinVar class (B/LB,P/LP,CL/VUS) -> Figure_4/outputs/swarm_delta_logit_MAY.pdf
 Figure_4 B: Six representative NSSMs (SPINT2 e3,DEPDC5 e6,SNCA e3,BRCA1 e13,PPT1 e8,BIN1 e16) -> Figure_4/outputs/nssm_MAY/ALL/SPINT2_exon_3_chr19:38287876-38287935:+_ALL_delta_logit.pdf | Figure_4/outputs/nssm_MAY/ALL/DEPDC5_exon_6_chr22:31766585-31766668:+_ALL_delta_logit.pdf | Figure_4/outputs/nssm_MAY/ALL/SNCA_exon_3_chr4:89828143-89828184:-_ALL_delta_logit.pdf | Figure_4/outputs/nssm_MAY/ALL/BRCA1_exon_13_chr17:43079334-43079399:-_ALL_delta_logit.pdf | Figure_4/outputs/nssm_MAY/ALL/PPT1_exon_8_chr1:40076842-40076913:-_ALL_delta_logit.pdf | Figure_4/outputs/nssm_MAY/ALL/BIN1_exon_16_chr2:127051154-127051243:-_ALL_delta_logit.pdf
 Figure_4 C: ClinVar classifications stratified by allele frequency (dbSNP155) -> Figure_4/outputs/regenerated_panels/fig4C/fig4C_clinvar_composition_by_rarity_counts.pdf

@@ -106,7 +106,7 @@ def updir(n, path = ""):
     
 
 ## Import Project
-node = os.getcwd()
+node = os.path.dirname(__file__)
 for i in range(5): # max depth
     if "src" in os.listdir(node):
         tree, node = os.path.split(node)
@@ -115,6 +115,9 @@ for i in range(5): # max depth
     node = tree
 PROJECT_ROOT = os.path.join(tree, node)
 if not os.path.exists(PROJECT_ROOT) or "src" not in os.listdir(PROJECT_ROOT):
+    print("FILE:", __file__)
+    print("PROJECT_ROOT", PROJECT_ROOT)
+    print("exists?", os.path.exists(PROJECT_ROOT))
     raise ModuleNotFoundError("Could not find project "
                               "root with 'src' directory")
 if PROJECT_ROOT not in sys.path:
@@ -299,7 +302,7 @@ import tensorflow.keras.backend as K
 from layers import (
     normalize_data_format,
     ConvDNA)  # soft linked to MMSplice's layers.py
-from 
+from \
     mmsplice_retraining.\
     mmsplice_model.\
     global_average_pooling1d_mask0 import GlobalAveragePooling1D_Mask0
@@ -439,8 +442,19 @@ output_models_dir, model_number = get_new_dir(mmsplice_models_dir)
 output_figures_dir = (os.path.join(output_models_dir, "figures"))
 
 if not load_splits:
-    data_dir = os.path.join(PROJECT_ROOT, "models", "data", "mmsplice9")
-    data_dir, data_number = get_new_dir(data_dir)
+    data_dir = data_splits_dir#os.path.join(PROJECT_ROOT, "models", "data", "mmsplice9")
+    data_number = ""
+    for i in range(len(data_dir) -1, -1, -1):
+        if data_dir[i].isnumeric():
+            data_number = data_dir[i] + data_number
+        else:
+            break
+    if not data_number:
+        data_number = 1
+    else:
+        data_number = int(data_number)
+    if os.path.exists(data_dir):
+        data_dir, data_number = get_new_dir(data_dir)
     logging.info(f"NEW data dir {data_dir}")
 else:
     data_dir = data_splits_dir
@@ -469,8 +483,11 @@ if slurm_job_id is not None:
         dir_reference,
         f"dir_{slurm_job_id}.txt"
     )
-    with open(slurm_path, "w") as f:
-        f.write(dir_to_write)
+    if os.path.exists(slurm_path):
+        with open(slurm_path, "w") as f:
+            f.write(dir_to_write)
+    else:
+        logging.info(f"Could not find slurm path ({slurm_path})")
 
 if debug:
     output_models_dir = create_directory("mmsplice_revised_debug")
@@ -524,7 +541,7 @@ if not load_splits:
         merged_df["abs_mean_dlogit"] = np.abs(merged_df["mean_dlogit"])
         fam_list_keys[2] = "abs_mean_dlogit"
         dist_scale = "Mean Delta Logit"
-    elif balance_model.lower() == "dpsi":
+    elif balance_mode.lower() == "dpsi":
         raise NotImplementedError("Implement delta PSI balancing if relevant")
     else:
         balance_psi = False
