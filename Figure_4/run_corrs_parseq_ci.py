@@ -13,7 +13,7 @@ import ast
 
 
 # === File paths ===
-parse_seq_path = "/ESL/ESL_MPRA/Figure_4/41467_2024_52474_MOESM7_ESM.csv"
+parse_seq_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "41467_2024_52474_MOESM7_ESM.csv")
 supertable_path = "/ESL/ESL_MPRA/Data_Pre-Processing/Post-process_STAR_PSIs/output/1e-2_ALL_WTS_VARS_NO_DELTAS.csv.gz"
 variant_info_path = "/ESL/ESL_MPRA/Data_Pre-Processing/st_final_with_snp_and_coords_05_30_25_strandfix.csv"
 clinvar_path = "/ESL/ESL_MPRA/Figure_4/inputs/supertable_ClinVar_matched_in_supertable.txt"

@@ -28,7 +28,8 @@ MINCOV = args.mincov
 
 # ── Paths ────────────────────────────────────────────────────────────────────
 MPRA_CSV   = "/ESL/ESL_MPRA/Data_Pre-Processing/Post-process_STAR_PSIs/output/1e-2_ALL_WTS_VARS_NO_DELTAS.csv.gz"  # MAY 2026 reprocessed
-OUTPUT_DIR = f"/ESL/Analysis/Native/output_GTEx_v11_WT_comparison_mincov{MINCOV}_MAY"
+OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          f"output_GTEx_v11_WT_comparison_mincov{MINCOV}_MAY")
 GTEX_PSI   = "/ESL/Analysis/Native/output_GTEx_v11_WT_comparison_mincov10/GTEx_v11_allTissue_avg_STAR_ref_PSIs.txt"
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
