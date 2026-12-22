@@ -17,8 +17,8 @@ if [[ ! "$record" =~ ^[0-9]+$ ]]; then
     exit 1
 fi
 echo "Using Zenodo record $record"
-url="https://zenodo.org/records/$record/files/skoplik-ESL_MPRA_2025-ffcb00a.zip?download=1"
 archive="ESL_MPRA_2025_modelling_data.tar.gz"
+url="https://zenodo.org/records/$record/files/$archive?download=1"
 directory="ESL_MPRA_2025_modelling_data"
 if [[ ! -f "$archive" ]]; then
     wget "$url" -O "$archive"
